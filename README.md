@@ -1,8 +1,8 @@
 # Sanofi reimagined
 
-> 🌐 **Live Demo**: [https://sonafi.vercel.app](https://sonafi.vercel.app)
+An independent Sanofi website concept by Siddid Pandey. Built with React 19, Vite and strict TypeScript. Content researched on 28 November 2026.
 
-An independent executive pitch prototype, built with React 19, Vite, TypeScript, Tailwind CSS 4, Framer Motion and Lucide. Official Sanofi fonts, photography and the supplied partnership teaser are served locally.
+## Run
 
 ```sh
 npm ci
@@ -11,50 +11,30 @@ npm run build
 npm run preview
 ```
 
-The production output is `dist/`. Deploy it to any static host. `.openai/hosting.json` retains the registered private Sites project identity.
+The build type-checks, bundles and prerenders the homepage to `dist/`. It can be served by a static host. The existing public demo is [sonafi.vercel.app](https://sonafi.vercel.app); local edits do not update that deployment.
 
 ## Experience
 
-- Restrained corporate typography, factual section headings and neutral clinical portfolio cards.
-- A custom opening preloader with the supplied Sanofi brand mark and the requested “Sanofi” text. It waits for essential image/font readiness with a bounded fallback, respects reduced motion, and keeps underlying controls inert until dismissed.
-- Cinematic, scroll-responsive partnership hero with pause control and a separate accessible film dialog.
-- Therapy and clinical-phase filters across five curated programs, with mechanisms and registry links.
-- Medicine/condition/trial search, including Command/Ctrl+K.
-- Static research metrics, a pinned research photograph that expands with native scroll, and patient portraits with restrained parallax.
-- The hero transitions into an inset frame while leaving the viewport. Scroll effects reverse naturally and become static layouts for reduced-motion users; the research scene also removes its pin on short screens.
-- Official-logo SVG, PNG and ICO favicons, plus a 180-pixel Apple touch icon.
-- Filtered press room, country selector, persistent light/dark theme and responsive navigation.
-- Native modal focus containment, Escape dismissal, skip navigation, visible focus indicators and reduced-motion support.
+- Light editorial layout, official local typography and photography, violet accents and a persistent dark theme.
+- Original interactive immune cell with six flexible receptors, a growing pose, pointer and keyboard controls, pause/reset, a still fallback and reduced-motion support. Animation suspends offscreen and in hidden tabs.
+- Three current scientific priorities and dated pipeline totals linked to Sanofi's publications.
+- Five selected medicine/program records with therapy and status filters, region-specific approvals, study links and sources. This selection is distinct from the complete R&D pipeline.
+- Medicine, condition and study search, including Command/Ctrl+K.
+- Three real published stories, four dated news items, access and climate sections, a country directory and an on-demand partnership film.
+- Native dialogs, skip navigation, visible focus and responsive navigation.
+
+## Research and implementation
+
+- [Research and source record](docs/research.md): company, brand, science, medicine status corrections, people, AI, environment, access, partnership and news.
+- [Performance evidence](docs/performance.md): baseline, changes, measurement conditions and results.
+- [Artwork and interaction](docs/interactive-art.md): scene model, layer exports, integration and observed behavior.
+
+`src/sanofi-content.ts` owns the dated content. `src/components/` contains the sections and dialogs. `src/interactive-art/` contains the editable Canvas runtime, elastic solver and cell scene. `src/styles.css` contains the responsive theme. `scripts/prerender.mjs` writes the initial HTML.
+
+The entry bundle contains the page and its controls. Artwork code loads when its region enters view. Dialog content loads when opened. The 15-second film is requested only after the visitor chooses it. No animation framework, CSS utility compiler, opening preloader or third-party tracker is needed.
 
 ## Content boundaries
 
-This is an independent concept, not an official Sanofi property. The headline pipeline metrics are illustrative snapshots from the supplied brief, not live feeds. The five programs are a curated set, not a complete pipeline. Regulatory statuses must be reviewed before any official release. No patient quotes or audio interviews were invented. Story dialogs preview real published Sanofi stories and link to their originals. The supplied partnership video runs approximately 15 seconds; the site labels it accordingly.
+This is an independent portfolio project, not an official Sanofi property. Medicine summaries link to primary sources and local prescribing information; they are not medical advice. Pipeline totals describe the snapshot accompanying the 30 October 2026 results. Stories paraphrase real published accounts, with compensation and experience disclosures. Climate commitments are identified as targets.
 
-`plai` is attributed to Aily Labs; the separate OpenAI/Formation Bio collaboration is described independently. Beyfortus is identified as an antibody in the prevention portfolio rather than a vaccine. The #4 access ranking is labeled as coming from the pitch brief.
-
-## Structure
-
-`src/components/` contains Navbar, BrandPreloader, Hero, ResearchFrameScroll, ScienceMetrics, PipelineMatrix, BrandJourney, StoriesGrid, MetricsBento, PressRoom, Footer, FooterBrandModel and dialog/search components. `src/sanofi-content.ts` owns the curated program and story records. `src/styles.css` contains the responsive design system. `scripts/build-tailwind.mjs` compiles the small Tailwind utility set before development and production builds.
-
-## Verification
-
-TypeScript strict checking and the production build pass. Server-rendered checks confirm the major sections, a single H1, five program cards, patient content and skip navigation. The current sandbox blocks listening sockets and Chromium startup; rendered mobile/desktop layout, browser interactions, external link availability and a full WCAG audit remain unverified. Accessibility features are implemented, but this prototype is not certified WCAG 2.2 AAA.
-
-## Source material
-
-The supplied `SANOFI_ASSETS_AND_STRUCTURE.md`, `SANOFI_INDEPENDENT_RESEARCH.md`, content catalog and sitemap informed the implementation. Primary references include:
-
-- [Official partnership](https://www.sanofi.com/en/tour-de-france-major-partner-sponsor-white-jersey-sports-healthcare)
-- [Sanofi homepage and patient stories](https://www.sanofi.com/en)
-- [Official clinical pipeline](https://www.sanofi.com/en/our-science/our-pipeline)
-- [Q3 2026 results](https://www.sanofi.com/en/media-room/press-releases/2026/2026-10-30-06-30-00-3392028)
-- [HERCULES at Oxford](https://www.ndcn.ox.ac.uk/research/ms-clinical-trials-unit/clinical-trials-recruiting/hercules)
-- [Beyfortus prescribing information](https://products.sanofi.us/beyfortus/beyfortus.pdf)
-
-Brand assets require appropriate rights and corporate/medical review before an official public launch.
-
-The requested BLANK frame-scroll reference was unreachable from this environment. `ResearchFrameScroll` is an original implementation of a scroll-controlled frame, not a copy of the inaccessible component. No wheel handlers or separate scroll containers are used.
-
-The footer credits Siddid Pandey for design and development. Gmail (`qvostwon@gmail.com`), GitHub and LinkedIn links were verified against [github.com/qvost](https://github.com/qvost) on November 13, 2026. These personal links are separate from Sanofi’s corporate social links.
-
-The parallax-model-footer reference was also unreachable. The custom footer model uses layered copies of the supplied SVG logo with scroll-driven depth and rotation, without WebGL or a new runtime dependency. Links remain stationary and reduced-motion users receive a static logo.
+Official brand assets, fonts, photos and the supplied film retain their existing ownership. The immune cell is original artwork depicting cell signaling, without simulating biology or treatment effects. The original pitch documents are archived context; use `docs/research.md` for current sourced content.

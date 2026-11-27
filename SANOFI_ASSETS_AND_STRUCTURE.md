@@ -1,3 +1,5 @@
+> Archived pitch material. Some claims and statuses are outdated or unverified. The current source-checked record is [docs/research.md](docs/research.md), reviewed 28 November 2026.
+
 # Sanofi Official Site Extraction & Modernization Blueprint
 
 Fetched from: `https://www.sanofi.com/en`

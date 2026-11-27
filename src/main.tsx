@@ -1,7 +1,10 @@
 import { StrictMode } from 'react';
-import { createRoot } from 'react-dom/client';
+import { createRoot, hydrateRoot } from 'react-dom/client';
 import SanofiApp from './App';
 import './styles.css';
+
 const root = document.getElementById('root');
-if (root)
-    createRoot(root).render(<StrictMode><SanofiApp /></StrictMode>);
+if (!root) throw new Error('The application mount point is missing.');
+const app = <StrictMode><SanofiApp /></StrictMode>;
+if (root.hasChildNodes()) hydrateRoot(root, app);
+else createRoot(root).render(app);

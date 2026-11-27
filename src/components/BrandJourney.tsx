@@ -1,19 +1,8 @@
-import { ArrowUpRight } from 'lucide-react';
-import { officialSite } from '../sanofi-content';
-import { ResearchFrameScroll } from './ResearchFrameScroll';
+import { imagePath, sources } from '../sanofi-content';
 
-/** The pinned research frame leads into a static, keyboard-accessible explanation. */
 export function BrandJourney() {
-    return (
-        <div className="research-feature">
-            <ResearchFrameScroll />
-            <section className="research-context section-shell" aria-labelledby="research-context-title">
-                <h3 id="research-context-title">Supporting scientific decisions with AI</h3>
-                <div>
-                    <p>Our teams use plai, developed with Aily Labs, to access operational insights. Separate collaborations with OpenAI and Formation Bio support AI applications in drug development.</p>
-                    <a className="text-link" href={`${officialSite}/en/our-science/digital-artificial-intelligence/artificial-intelligence-rd`} target="_blank" rel="noreferrer">Read about AI at Sanofi <ArrowUpRight size={18} /></a>
-                </div>
-            </section>
-        </div>
-    );
+  return <section className="research-feature section-shell" aria-labelledby="research-title">
+    <div className="research-photo"><img src={imagePath('matt-truppo-ai-in-rd_20261104124542.jpg')} alt="A Sanofi researcher working with laboratory equipment" loading="lazy" decoding="async" width="1920" height="1080" /><span>Research at Sanofi</span></div>
+    <div className="research-copy"><p className="section-label">People, data and discovery</p><h2 id="research-title">More ways to search<br />for new medicines.</h2><p>Sanofi uses AI to support drug discovery and development. Scientists combine computational tools with laboratory research and clinical evidence.</p><p>The plai app was developed with Aily Labs. A separate collaboration with Formation Bio and OpenAI explores AI applications in drug development.</p><a className="text-link" href={sources.ai} target="_blank" rel="noreferrer">AI in research and development</a></div>
+  </section>;
 }

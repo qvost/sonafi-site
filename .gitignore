@@ -9,3 +9,5 @@ sanofi_decoded_data.json
 sanofi_page_complete.json
 sitemap.en.xml
 svg_*.svg
+
+artifacts/
