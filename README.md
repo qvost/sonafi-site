@@ -1,5 +1,7 @@
 # Sanofi reimagined
 
+> 🌐 **Live Demo**: [https://sonafi.vercel.app](https://sonafi.vercel.app)
+
 An independent executive pitch prototype, built with React 19, Vite, TypeScript, Tailwind CSS 4, Framer Motion and Lucide. Official Sanofi fonts, photography and the supplied partnership teaser are served locally.
 
 ```sh
