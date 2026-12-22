@@ -2,6 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
 import { ScienceMetrics } from './components/ScienceMetrics';
+import { ResearchPipeline } from './interactive-art/pipeline/ResearchPipeline';
 import { PipelineMatrix } from './components/PipelineMatrix';
 import { BrandJourney } from './components/BrandJourney';
 import { StoriesGrid } from './components/StoriesGrid';
@@ -66,6 +67,7 @@ export default function SanofiApp() {
       <main id="main-content">
         <Hero onStory={openStory} />
         <ScienceMetrics />
+        <ResearchPipeline />
         <PipelineMatrix onMedicine={openMedicine} onSearch={openSearch} />
         <BrandJourney onStory={openStory} />
         <StoriesGrid onStory={openStory} />

@@ -26,11 +26,6 @@ const science = [
   },
 ] as const;
 
-const projects = [
-  { value: 61, label: 'Projects in clinical development' },
-  { value: 20, label: 'Projects in phase 3' },
-  { value: 4, label: 'Projects in registration' },
-];
 export function ScienceMetrics() {
   const [index, select] = useState(0);
   const [expanded, expand] = useState(true);
@@ -66,22 +61,6 @@ export function ScienceMetrics() {
         <div key={index} className="visual">
           <Model kind={area.model} />
         </div>
-      </div>
-      <div className="research-overview">
-        <div>
-          <h3>Research pipeline</h3>
-          <a className="text-link" href={sources.pipeline}>
-            30 October 2026 <ArrowRight size={19} />
-          </a>
-        </div>
-        <dl>
-          {projects.map((project) => (
-            <div key={project.label}>
-              <dt>{project.label}</dt>
-              <dd>{project.value}</dd>
-            </div>
-          ))}
-        </dl>
       </div>
     </section>
   );

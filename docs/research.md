@@ -18,7 +18,7 @@ These original 3D illustrations do not simulate disease or predict treatment eff
 
 [Sanofi's pipeline](https://www.sanofi.com/en/our-science/our-pipeline) links its figures to the [30 October 2026 quarterly results](https://www.sanofi.com/en/investors/financial-results-and-events/financial-results/q3-2026-results). The 61 clinical projects include 13 in phase 1, 24 in phase 2, 20 in phase 3 and 4 in registration. The combined figure of 24 late-stage projects includes the 4 in registration. Each project can represent a new indication or formulation of an existing medicine.
 
-The December strategy update confirms the total of 61 but gives no new breakdown by phase. Keep the 30 October date with all three figures in ScienceMetrics until Sanofi publishes another breakdown. Use the pipeline's unit of projects, since one compound may appear more than once.
+The December strategy update confirms the total of 61 but gives no new breakdown by phase. Keep the reporting date in `ResearchPipeline.tsx` in sync with the four counts in `src/interactive-art/pipeline/phases.ts`. Use the pipeline's unit of projects, since one compound may appear more than once.
 
 ## Selected medicines and studies
 
