@@ -1,6 +1,8 @@
+import type { Specimen } from './interactive-art/specimens/specimens';
 import type { PipelineMedicine, PatientStory } from './sanofi-content';
 
 export type ActiveDialog =
+  | { kind: 'gallery'; model: Specimen }
   | { kind: 'search' }
   | { kind: 'medicine'; medicine: PipelineMedicine }
   | { kind: 'film' }
@@ -10,6 +12,7 @@ export type ActiveDialog =
 
 export function dialogTitle(dialog: ActiveDialog) {
   switch (dialog.kind) {
+    case 'gallery': return '3D gallery';
     case 'search': return 'Medicine and study search';
     case 'medicine': return dialog.medicine.name;
     case 'film': return 'Sanofi and the Tour de France';

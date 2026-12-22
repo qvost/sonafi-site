@@ -1,17 +1,27 @@
-# Interactive immune cell
+# 3D science gallery
 
-The working example is the homepage hero. Run `npm run dev` to view it. The scene is original artwork inspired by cell diagrams: a textured membrane, folded nucleus, small organelles, and branching surface receptors. It is an artistic schematic, not a biological simulation.
+The homepage uses the Three.js viewer in `src/interactive-art/specimens/`. Open the gallery on the first slide or from a science topic. Each topic opens the gallery with the corresponding model selected.
+
+- `specimens.ts` builds the cell, double helix and antibody. The cell uses a surface texture from a more detailed model, stored in `public/images/ruffles.webp`.
+- `renderer.ts` handles pointer movement, keyboard controls, the camera and drawing. A model stops drawing while offscreen or in a hidden tab. The canvas is capped at 880 pixels on each side.
+- `Model.tsx` displays a still until the first frame draws. It restores the still on WebGL context loss. `MotionProvider.tsx` shares the rotation preference across viewers and responds to changes in reduced motion.
+- `src/components/ModelGallery.tsx` pairs each model with a short explanation. Drag to rotate. With a model focused, use the arrow keys to turn, plus and minus to zoom, and Home to reset. Press Escape to return to the page.
+
+# Archived 2D immune cell
+
+The following notes and observations describe the previous Canvas version. Its scene and engine remain in the project for reference.
+
+The scene is original artwork inspired by cell diagrams: a textured membrane, folded nucleus, small organelles, and branching surface receptors. It is an artistic schematic, not a biological simulation.
 
 ## Editable source and layers
 
 - `src/interactive-art/scenes/immune-cell.ts` defines the drawing, six receptor objects, their membrane attachment points and growth.
 - `src/interactive-art/engine/elastic.ts` defines anchored flexible chains, movement limits, fixed-step integration and separately damped receptor heads.
 - `src/interactive-art/engine/runtime.ts` owns rendering, resizing, visibility, pointer capture, keyboard targets, export and cleanup.
-- `src/components/ImmuneCellArt.tsx` loads the scene when visible and connects pause and regrow controls.
 
 World coordinates are 800x680. Each receptor has its own stable ID, six joints, a fixed root and a 38-unit pull limit. Growth changes rest geometry over six seconds. Pointer physics uses a separate 120Hz clock with at most six catch-up steps per display frame. The image starts mature at eight seconds; regrow returns it to its shorter pose. Growth time advances only while active and visible. It is not stored between visits.
 
-The named layers, in order, are `medium`, `cell`, `organelles` and `receptors`. PNG snapshots at time 8, 800x680, are in [artwork/immune-cell](../artwork/immune-cell). They include each individual layer and `full.png`. The full image and receptor export were visually inspected at native size. The editable scene retains interaction; PNG files capture one pose. `public/immune-cell-still.webp` is the 29.2KB site fallback.
+The named layers, in order, are `medium`, `cell`, `organelles` and `receptors`. PNG snapshots at time 8, 800x680, are in [artwork/immune-cell](../artwork/immune-cell). They include each individual layer and `full.png`. The full image and receptor export were visually inspected at native size. The editable scene retains interaction; PNG files capture one pose. `public/immune-cell-still.webp` was the fallback for the 2D prototype.
 
 The controller supports `pause()`, `resume()`, `seek(seconds)`, `setTimeScale(value)`, `bend(id)`, `snapshot()`, `exportPNG({layers,width,height})` and `destroy()`. Exporting does not advance either clock. Multiple instances own separate state and observers. Lighting is constant; this scene has no day/night cycle.
 

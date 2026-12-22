@@ -1,8 +1,24 @@
-import { imagePath, sources } from '../sanofi-content';
+import { ArrowRight } from 'runeicons-react/icons/ArrowRight';
+import { imagePath, patientStories, sources, type PatientStory } from '../sanofi-content';
+import '../editorial.css';
 
-export function BrandJourney() {
-  return <section className="research-feature section-shell" aria-labelledby="research-title">
-    <div className="research-photo"><img src={imagePath('matt-truppo-ai-in-rd_20261104124542.jpg')} alt="A Sanofi researcher working with laboratory equipment" loading="lazy" decoding="async" width="1920" height="1080" /><span>Research at Sanofi</span></div>
-    <div className="research-copy"><p className="section-label">People, data and discovery</p><h2 id="research-title">More ways to search<br />for new medicines.</h2><p>Sanofi uses AI to support drug discovery and development. Scientists combine computational tools with laboratory research and clinical evidence.</p><p>The plai app was developed with Aily Labs. A separate collaboration with Formation Bio and OpenAI explores AI applications in drug development.</p><a className="text-link" href={sources.ai} target="_blank" rel="noreferrer">AI in research and development</a></div>
+const wei = patientStories.find(story => story.name === 'Wei');
+
+export function BrandJourney({ onStory }: { onStory?: (story: PatientStory) => void }) {
+  return <section id="ai" className="wrap lab-feature" aria-labelledby="research-title">
+    <div className="lab-photo">
+      <img src={imagePath('rd-belgium-elke-blansaer-chakib-borsali-sanofi_20260805081213.jpg')}
+        alt="Two researchers working together at a Sanofi lab in Belgium" loading="lazy" decoding="async" width="1920" height="1080" />
+      {wei && onStory && <button type="button" className="lab-story" aria-haspopup="dialog" onClick={() => onStory(wei)}>
+        <img src={imagePath('wei-second.webp')} alt="" width="70" height="58" loading="lazy" />
+        Read Wei's story <ArrowRight size={22} />
+      </button>}
+    </div>
+    <div className="lab-copy">
+      <h2 id="research-title">AI in drug discovery</h2>
+      <p>Sanofi researchers use artificial intelligence to design potential medicines and decide which molecules to study in the lab.</p>
+      <p>In China, principal scientist Wei Jiang helped build an automated lab that can run thousands of experiments a day.</p>
+      <a className="text-link" href={sources.ai} target="_blank" rel="noreferrer">How Sanofi uses AI <ArrowRight size={20} /></a>
+    </div>
   </section>;
 }

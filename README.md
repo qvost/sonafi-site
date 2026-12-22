@@ -1,6 +1,6 @@
 # Sanofi reimagined
 
-An independent Sanofi website concept by Siddid Pandey. Built with React 19, Vite and strict TypeScript. Content researched on 28 November 2026.
+An independent Sanofi website concept by Siddid Pandey. Built with React 19, Three.js, Vite and strict TypeScript. Content reviewed on 22 December 2026.
 
 ## Run
 
@@ -15,8 +15,10 @@ The build type-checks, bundles and prerenders the homepage to `dist/`. It can be
 
 ## Experience
 
-- Light editorial layout, official local typography and photography, violet accents and a persistent dark theme.
-- Original interactive immune cell with six flexible receptors, a growing pose, pointer and keyboard controls, pause/reset, a still fallback and reduced-motion support. Animation suspends offscreen and in hidden tabs.
+- The opening slide shows a 3D immune cell. Arrows, swipes and keyboard controls switch to portraits of Céline, Xavier and Wei. Select a portrait to read the story.
+- The 3D gallery lets visitors rotate and zoom an immune cell, DNA double helix and antibody. Focus a model to turn it with arrow keys, zoom with plus and minus, or reset with Home. Escape closes the gallery.
+- Rotation stops offscreen and while the tab is hidden. Reduced motion starts the viewer paused. Each model has a still image for browsers without WebGL 2.
+- The light and dark themes use local typography and photographs. The site remembers the selected theme when storage is available.
 - Three current scientific priorities and dated pipeline totals linked to Sanofi's publications.
 - Five selected medicine/program records with therapy and status filters, region-specific approvals, study links and sources. This selection is distinct from the complete R&D pipeline.
 - Medicine, condition and study search, including Command/Ctrl+K.
@@ -26,10 +28,10 @@ The build type-checks, bundles and prerenders the homepage to `dist/`. It can be
 ## Research and implementation
 
 - [Research and source record](docs/research.md): company, brand, science, medicine status corrections, people, AI, environment, access, partnership and news.
-- [Performance evidence](docs/performance.md): baseline, changes, measurement conditions and results.
-- [Artwork and interaction](docs/interactive-art.md): scene model, layer exports, integration and observed behavior.
+- [Artwork and interaction](docs/interactive-art.md) covers the gallery and the archived Canvas prototype.
+- [Earlier performance measurements](docs/performance.md) describe the previous version. They do not measure the 3D redesign.
 
-`src/sanofi-content.ts` owns the dated content. `src/components/` contains the sections and dialogs. `src/interactive-art/` contains the editable Canvas runtime, elastic solver and cell scene. `src/styles.css` contains the responsive theme. `scripts/prerender.mjs` writes the initial HTML.
+Edit the dated content in `src/sanofi-content.ts`, the page sections and dialogs in `src/components/` and the 3D viewer in `src/interactive-art/specimens/`. Theme and layout rules are in `src/styles.css`, `src/editorial.css`, `src/medicine.css` and `src/gallery.css`. The prerendering script is `scripts/prerender.mjs`.
 
 The entry bundle contains the page and its controls. Artwork code loads when its region enters view. Dialog content loads when opened. The 15-second film is requested only after the visitor chooses it. No animation framework, CSS utility compiler, opening preloader or third-party tracker is needed.
 
@@ -37,4 +39,4 @@ The entry bundle contains the page and its controls. Artwork code loads when its
 
 This is an independent portfolio project, not an official Sanofi property. Medicine summaries link to primary sources and local prescribing information; they are not medical advice. Pipeline totals describe the snapshot accompanying the 30 October 2026 results. Stories paraphrase real published accounts, with compensation and experience disclosures. Climate commitments are identified as targets.
 
-Official brand assets, fonts, photos and the supplied film retain their existing ownership. The immune cell is original artwork depicting cell signaling, without simulating biology or treatment effects. The original pitch documents are archived context; use `docs/research.md` for current sourced content.
+Official brand assets, fonts, photos and the supplied film retain their existing ownership. The three original models illustrate scientific concepts. They do not simulate biology or predict treatment effects. The original pitch documents are archived context; use `docs/research.md` for current sourced content.

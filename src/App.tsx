@@ -11,7 +11,9 @@ import { Partnership } from './components/Partnership';
 import { Footer } from './components/Footer';
 import { ClinicalDialog } from './components/ClinicalDialog';
 import { dialogTitle, type ActiveDialog } from './dialog-state';
-import type { PipelineMedicine } from './sanofi-content';
+import type { PipelineMedicine, PatientStory } from './sanofi-content';
+
+import { MotionProvider } from './interactive-art/specimens/MotionProvider';
 
 const DialogContent = lazy(() => import('./components/DialogContent'));
 
@@ -21,14 +23,20 @@ export default function SanofiApp() {
   const closeDialog = useCallback(() => setDialog(null), []);
 
   useEffect(() => {
-    try { setLight(localStorage.getItem('sanofi-theme') !== 'dark'); } catch { /* Use the default light theme. */ }
+    try {
+      setLight(localStorage.getItem('sanofi-theme') !== 'dark');
+    } catch {
+      /* Use the default light theme. */
+    }
   }, []);
-  useEffect(() => { document.documentElement.dataset.theme = light ? 'light' : 'dark'; }, [light]);
+  useEffect(() => {
+    document.documentElement.dataset.theme = light ? 'light' : 'dark';
+  }, [light]);
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault();
-        setDialog(current => current?.kind === 'search' ? null : { kind: 'search' });
+        setDialog((current) => (current?.kind === 'search' ? null : { kind: 'search' }));
       }
     }
     window.addEventListener('keydown', onKey);
@@ -38,26 +46,47 @@ export default function SanofiApp() {
   function toggleTheme() {
     const next = !light;
     setLight(next);
-    try { localStorage.setItem('sanofi-theme', next ? 'light' : 'dark'); } catch { /* Theme still works for this visit. */ }
+    try {
+      localStorage.setItem('sanofi-theme', next ? 'light' : 'dark');
+    } catch {
+      /* Theme still works for this visit. */
+    }
   }
+  const openSearch = () => setDialog({ kind: 'search' });
+  const openCountries = () => setDialog({ kind: 'countries' });
+  const openStory = (story: PatientStory) => setDialog({ kind: 'story', story });
   const openMedicine = (medicine: PipelineMedicine) => setDialog({ kind: 'medicine', medicine });
 
-  return <>
-    <a href="#main-content" className="skip-link">Skip to content</a>
-    <Navbar onSearch={() => setDialog({ kind: 'search' })} light={light} onTheme={toggleTheme} />
-    <main id="main-content">
-      <Hero />
-      <ScienceMetrics />
-      <BrandJourney />
-      <PipelineMatrix onMedicine={openMedicine} />
-      <StoriesGrid onStory={story => setDialog({ kind: 'story', story })} />
-      <Partnership onFilm={() => setDialog({ kind: 'film' })} />
-      <MetricsBento />
-      <PressRoom />
-    </main>
-    <Footer onCountries={() => setDialog({ kind: 'countries' })} onAbout={() => setDialog({ kind: 'about' })} />
-    {dialog && <ClinicalDialog title={dialogTitle(dialog)} onClose={closeDialog} wide={dialog.kind === 'film'}>
-      <Suspense fallback={<p className="dialog-loading" role="status">Opening...</p>}><DialogContent dialog={dialog} onMedicine={openMedicine} /></Suspense>
-    </ClinicalDialog>}
-  </>;
+  return (
+    <MotionProvider obscured={!!dialog} onExplore={(model) => setDialog({ kind: 'gallery', model })}>
+      <a href="#main-content" className="skip-link">
+        Skip to content
+      </a>
+      <Navbar onSearch={openSearch} onCountries={openCountries} light={light} onTheme={toggleTheme} />
+      <main id="main-content">
+        <Hero onStory={openStory} />
+        <ScienceMetrics />
+        <PipelineMatrix onMedicine={openMedicine} onSearch={openSearch} />
+        <BrandJourney onStory={openStory} />
+        <StoriesGrid onStory={openStory} />
+        <Partnership onFilm={() => setDialog({ kind: 'film' })} />
+        <MetricsBento />
+        <PressRoom />
+      </main>
+      <Footer onCountries={openCountries} onAbout={() => setDialog({ kind: 'about' })} />
+      {dialog && (
+        <ClinicalDialog title={dialogTitle(dialog)} onClose={closeDialog} wide={dialog.kind === 'film'}>
+          <Suspense
+            fallback={
+              <p className="dialog-loading" role="status">
+                Opening...
+              </p>
+            }
+          >
+            <DialogContent dialog={dialog} onMedicine={openMedicine} />
+          </Suspense>
+        </ClinicalDialog>
+      )}
+    </MotionProvider>
+  );
 }

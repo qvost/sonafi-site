@@ -1,0 +1,168 @@
+.pipeline-section {
+  background: var(--surface);
+  padding-block: clamp(62px, 8vw, 148px);
+}
+.pipeline-intro, .pipeline-toolbar, .pipeline-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+.pipeline-intro { align-items: flex-end; }
+.pipeline-intro h2 { max-width: 15em; text-wrap: balance; }
+.pipeline-intro .text-link, .pipeline-footer .text-link { flex-shrink: 0; }
+.pipeline-toolbar { margin-block: clamp(26px, 4vw, 70px) 22px; }
+.therapy-tabs { display: flex; gap: 6px; }
+.therapy-tabs button, .pipeline-toolbar select {
+  padding: 0 clamp(16px, 1.4vw, 28px);
+  border-radius: 100px;
+  min-height: 48px;
+  font: inherit;
+  color: var(--ink);
+}
+.therapy-tabs button:hover, .pipeline-toolbar select { background-color: var(--paper); }
+.therapy-tabs button[aria-pressed=true] { color: var(--paper); background: var(--ink); }
+.pipeline-toolbar label { position: relative; }
+.pipeline-toolbar .therapy-filter { display: none; }
+.pipeline-toolbar label svg { position: absolute; right: 16px; top: calc(50% - 9px); pointer-events: none; }
+.pipeline-toolbar select { appearance: none; width: 100%; padding-right: 48px; border: 0; cursor: pointer; }
+.pipeline-toolbar select:focus-visible { outline: 3px solid var(--iris); outline-offset: 4px; }
+.pipeline-grid { display: grid; gap: 9px; }
+.pipeline-grid .pipeline-card {
+  display: grid;
+  grid-template-columns: 1fr 1.8fr minmax(155px, .7fr) auto;
+  gap: 2.5vw;
+  align-items: center;
+  padding: clamp(24px, 2.1vw, 40px) clamp(24px, 2.6vw, 50px);
+  background: var(--paper);
+  text-align: left;
+  border-radius: 22px;
+  color: var(--ink);
+  font-size: clamp(16px, 1.22vw, 20px);
+  line-height: 1.35;
+}
+.medicine-name, .medicine-focus { display: grid; gap: 5px; }
+.medicine-name strong { font-size: clamp(25px, 2.1vw, 38px); line-height: 1.1; font-weight: 400; letter-spacing: -.04em; }
+.medicine-name span, .medicine-focus span:first-child { color: var(--muted); font-size: .9em; }
+.medicine-status, .pipeline-card svg, .dialog-inner .medicine-status { color: var(--iris); }
+.pipeline-card:is(:hover, :focus-visible), .country-grid a:hover, .search-results button:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, var(--iris) 9%, var(--paper));
+}
+.pipeline-card:is(:hover, :focus-visible) strong { color: var(--iris); }
+.empty-pipeline { text-align: center; padding: 4rem 1rem; font-size: 19px; }
+.empty-pipeline button { margin-top: 8px; }
+.pipeline-footer { margin-top: 26px; }
+.pipeline-footer p { color: var(--muted); font-size: 15px; line-height: 1.5; }
+
+.clinical-dialog {
+  width: min(620px, 94vw);
+  max-width: none;
+  max-height: calc(100dvh - 40px);
+  background: var(--paper);
+  color: var(--ink);
+  padding: 0;
+  border: 0;
+  border-radius: 30px;
+  margin: auto;
+  overscroll-behavior: contain;
+  scroll-padding: 62px 0 18px;
+}
+.clinical-dialog::backdrop { background: #110f2399; backdrop-filter: blur(9px); }
+.clinical-dialog.dialog-wide { width: min(1000px, 94vw); }
+.clinical-dialog:has(.search-input) { margin-block-start: max(20px, 50dvh - 410px); }
+.dialog-inner { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 44px; overflow-wrap: anywhere; }
+.dialog-inner .dialog-close {
+  position: sticky;
+  z-index: 1;
+  top: 14px;
+  margin: -30px -30px -25px auto;
+  width: 44px;
+  height: 44px;
+  background: var(--surface);
+  color: var(--ink);
+  border-radius: 50%;
+}
+.dialog-inner .dialog-close:hover { background: var(--ink); color: var(--paper); }
+.dialog-inner h2 { font-size: clamp(34px, 3.4vw, 56px); letter-spacing: -.052em; line-height: 1.04; padding-right: 23px; text-wrap: balance; }
+.dialog-inner h3 { margin-top: 14px; font-size: 24px; letter-spacing: -.025em; }
+.dialog-inner p { color: var(--muted); line-height: 1.52; font-size: 17px; }
+.dialog-inner .dialog-subtitle { font-size: 20px; color: var(--ink); line-height: 1.25; }
+.dialog-inner .data-note { font-size: 14px; }
+.dialog-inner .text-link, .dialog-inner .button { justify-self: start; }
+.dialog-inner .button { margin: 8px 0; min-height: 52px; font-size: 16px; }
+.film-video, .dialog-story-image { width: 100%; height: auto; border-radius: 18px; }
+.dialog-story-image { margin-bottom: 14px; }
+.film-video { margin: 14px 0; max-height: 55dvh; background: #101020; }
+.clinical-facts { margin: 4px 0; display: grid; grid-template-columns: 1.5fr 1fr; gap: 20px; }
+.clinical-facts dt, .search-summary, .search-label { font-size: 15px; color: var(--muted); }
+.clinical-facts dd { margin: 4px 0 0; line-height: 1.45; }
+.clinical-facts a { color: var(--iris); align-items: start; }
+.clinical-facts a:hover { text-decoration: underline; }
+.country-grid, .search-results { display: grid; gap: 6px; }
+.country-grid a, .search-results button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  background: var(--surface);
+  border-radius: 15px;
+  padding: 14px 18px;
+  text-align: left;
+}
+.search-results small { display: block; margin-top: 4px; color: var(--muted); font-size: 14px; line-height: 1.3; }
+.search-results svg, .country-grid svg { color: var(--iris); }
+.search-label { margin-top: 12px; }
+.search-input {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 5px 10px 5px 20px;
+  background: var(--surface);
+  border-radius: 40px;
+}
+.search-input input { width: 100%; min-width: 0; height: 46px; font: inherit; font-size: 17px; color: var(--ink); background: none; border: 0; }
+.search-input input::placeholder { color: var(--muted); }
+.search-input button { min-width: 44px; border-radius: 50%; }
+.search-input button:hover { background: var(--paper); }
+.search-input:focus-within { outline: 3px solid var(--iris); outline-offset: 2px; }
+.search-input input:focus-visible { outline: none; }
+.search-summary { margin-top: 8px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .clinical-dialog[open] { animation: dialog-arrive .26s cubic-bezier(.22, .9, .32, 1) both; }
+  .pipeline-card svg, .search-results svg, .country-grid svg { transition: translate .2s ease-out; }
+  :is(.pipeline-card, .search-results button, .country-grid a):is(:hover, :focus-visible) svg { translate: 4px; }
+  .pipeline-card:active { scale: .99; }
+}
+@keyframes dialog-arrive {
+  from { opacity: 0; transform: translateY(12px) scale(.985); }
+  to { opacity: 1; transform: none; }
+}
+@media (max-width: 940px) {
+  .therapy-tabs { display: none; }
+  .pipeline-toolbar .therapy-filter { display: block; }
+  .pipeline-toolbar { justify-content: start; gap: 10px; }
+  .pipeline-grid .pipeline-card { grid-template-columns: 1fr 1.45fr 142px auto; gap: 16px; }
+}
+@media (max-width: 760px) {
+  .pipeline-intro, .pipeline-footer { flex-direction: column; align-items: start; gap: 14px; }
+  .pipeline-toolbar { margin-block: 12px 18px; flex-wrap: wrap; }
+  .pipeline-toolbar label { flex: 1 1 auto; }
+  .pipeline-grid .pipeline-card { grid-template-columns: 1fr auto; gap: 14px; padding: 23px; }
+  .pipeline-card svg { grid-area: 1 / 2; }
+  .medicine-focus, .medicine-status { grid-column: 1 / -1; }
+}
+@media (max-width: 600px) {
+  .pipeline-intro h2 { font-size: clamp(36px, 11.5vw, 46px); }
+  .clinical-dialog { border-radius: 22px; max-height: calc(100dvh - 24px); }
+  .dialog-inner { padding: 24px; }
+  .dialog-inner .dialog-close { margin: -14px -14px -18px auto; top: 10px; }
+  .dialog-inner p { font-size: 16px; }
+  .dialog-inner .button { padding: 12px 18px; gap: 12px; }
+  .clinical-facts { grid-template-columns: 1fr; gap: 14px; }
+  .country-grid a, .search-results button { padding: 12px 14px; }
+  .search-input { padding-left: 16px; gap: 8px; }
+  .search-input input { font-size: 16px; }
+  .pipeline-toolbar select { padding-inline: 14px 36px; }
+  .pipeline-toolbar label svg { right: 12px; }
+}

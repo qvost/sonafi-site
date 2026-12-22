@@ -1,8 +1,37 @@
+import { ArrowRight } from 'runeicons-react/icons/ArrowRight';
 import { imagePath, sources } from '../sanofi-content';
 
+const articles = [
+  {
+    title: 'Access to diabetes care',
+    image: 'ghana-access.jpg',
+    alt: 'The health minister of Ghana speaking about the diabetes care program',
+    text: 'Sanofi works with governments in Ghana, Nigeria and South Africa to expand diabetes screening and train health workers.',
+    label: 'Explore access programs',
+    url: sources.access,
+  },
+  {
+    title: 'Net zero by 2045',
+    image: 'net-zero-towards-2045_20250327170211.jpg',
+    alt: 'Aerial view of a rocky coastline',
+    text: 'Sanofi aims to cut greenhouse gas emissions across its operations and supply chain by 90% by 2045, compared with 2019 levels.',
+    label: 'Read the climate plan',
+    url: sources.environment,
+  },
+];
+
 export function MetricsBento() {
-  return <section id="impact" className="impact-section"><div className="section-shell"><div className="section-heading"><div><p className="section-label">Access and environment</p><h2>Public health goals</h2></div><p>Sanofi's commitments cover access to healthcare and greenhouse gas emissions.</p></div><div className="impact-grid">
-    <a className="impact-card access-card" href={sources.access} target="_blank" rel="noreferrer"><span className="section-label">Access to healthcare</span><h3>Medicine<br />access.</h3><p>Sanofi's access programs aim to make medicines and vaccines available to underserved communities.</p><span className="text-link">Read about access programs</span></a>
-    <a className="impact-card planet-card" href={sources.environment} target="_blank" rel="noreferrer"><img src={imagePath('net-zero-towards-2045_20250327170211.jpg')} alt="Nature and Sanofi's environmental commitments" loading="lazy" decoding="async" width="1920" height="1080" /><div className="planet-shade" /><span className="section-label">Environmental commitments</span><div><h3>Net zero<br />by 2045.</h3><p>Sanofi's target covers greenhouse gas emissions across its operations and value chain.</p><span className="text-link">Read the climate plan</span></div></a>
-  </div></div></section>;
+  return <section id="impact" className="impact-feature" aria-labelledby="impact-title">
+    <div className="wrap">
+      <h2 id="impact-title">Access and climate</h2>
+      <div className="impact-articles">
+        {articles.map(article => <a key={article.url} href={article.url} target="_blank" rel="noreferrer">
+          <span className="impact-photo"><img src={imagePath(article.image)} alt={article.alt} width="1920" height="1080" loading="lazy" decoding="async" /></span>
+          <h3>{article.title}</h3>
+          <p>{article.text}</p>
+          <span className="text-link">{article.label} <ArrowRight size={20} /></span>
+        </a>)}
+      </div>
+    </div>
+  </section>;
 }

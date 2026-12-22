@@ -1,19 +1,71 @@
-import { useState } from 'react';
-import { Search } from 'lucide-react';
-import { pipelineMedicines, therapyAreas, statusLabel, sources, researchDate, type PipelineMedicine, type TherapyArea } from '../sanofi-content';
+import { useRef, useState } from 'react';
+import { ArrowRight } from 'runeicons-react/icons/ArrowRight';
+import { ChevronDown } from 'runeicons-react/icons/ChevronDown';
+import { Search } from 'runeicons-react/icons/Search';
+import { pipelineMedicines, therapyAreas, statusLabel, sources, researchDate, type PipelineMedicine } from '../sanofi-content';
+import '../medicine.css';
 
-export function PipelineMatrix({ onMedicine }: { onMedicine: (medicine: PipelineMedicine) => void }) {
-  const [area, setArea] = useState<TherapyArea | 'All'>('All');
-  const [stage, setStage] = useState('All stages');
-  const filtered = pipelineMedicines.filter(m => (area === 'All' || m.area === area) && (stage === 'All stages' || (stage === 'Approved' ? m.status.kind === 'approved' : m.status.kind === 'investigational')));
-  return <section className="pipeline-section" id="pipeline" aria-labelledby="pipeline-title"><div className="section-shell">
-    <div className="section-heading"><div><p className="section-label">Medicines and research</p><h2 id="pipeline-title">Selected medicines and programs</h2></div><p>Browse five selected records. Open one to read its mechanism, study and source.</p></div>
-    <div className="pipeline-toolbar"><div className="filter-tabs" role="group" aria-label="Filter by therapeutic area">{(['All', ...therapyAreas] satisfies (TherapyArea | 'All')[]).map(item => <button type="button" key={item} className={area === item ? 'selected' : ''} onClick={() => setArea(item)} aria-pressed={area === item}>{item === 'All' ? 'All areas' : item}</button>)}</div><label className="phase-filter"><span className="sr-only">Filter by development stage</span><select value={stage} onChange={event => setStage(event.target.value)}><option>All stages</option><option>Approved</option><option>Phase 3</option></select></label></div>
-    <p className="pipeline-result-line" aria-live="polite">{filtered.length} {filtered.length === 1 ? 'record' : 'records'} in this selection</p>
-    <div className="pipeline-grid">{filtered.map(medicine => <button type="button" key={medicine.name} className="pipeline-card" onClick={() => onMedicine(medicine)} aria-haspopup="dialog">
-      <span className="medicine-name"><strong>{medicine.name}</strong><span>{medicine.generic}</span></span><span className="medicine-focus"><span>{medicine.area}</span><span>{medicine.condition}</span></span><span className={`phase-badge ${medicine.status.kind === 'approved' ? 'approved' : ''}`}>{statusLabel(medicine)}</span>
-    </button>)}</div>
-    {filtered.length === 0 && <div className="empty-pipeline"><Search size={24} /><h3>No records match both filters.</h3><p>This page contains five selected programs.</p><button className="text-link" onClick={() => { setArea('All'); setStage('All stages'); }}>Clear filters</button></div>}
-    <div className="pipeline-footer"><p>Reviewed {researchDate}. Approval is specific to the stated region.</p><a className="text-link" href={sources.pipeline} target="_blank" rel="noreferrer">See the complete R&D pipeline</a></div>
-  </div></section>;
+const areas = ['All areas', ...therapyAreas];
+const stages = ['All stages', 'Approved', 'Phase 3'];
+
+export function PipelineMatrix({ onMedicine, onSearch }: {
+  onMedicine: (medicine: PipelineMedicine) => void;
+  onSearch?: () => void;
+}) {
+  const [area, setArea] = useState(areas[0]);
+  const [stage, setStage] = useState(stages[0]);
+  const stageFilter = useRef<HTMLSelectElement>(null);
+  const filtered = pipelineMedicines.filter(medicine => {
+    const status = medicine.status.kind === 'approved' ? 'Approved' : medicine.status.phase;
+    return (area === areas[0] || medicine.area === area) && (stage === stages[0] || status === stage);
+  });
+
+  function resetFilters() {
+    setArea(areas[0]);
+    setStage(stages[0]);
+    stageFilter.current?.focus({ preventScroll: true });
+  }
+
+  return <section className="pipeline-section" id="pipeline" aria-labelledby="pipeline-title">
+    <div className="wrap">
+      <div className="pipeline-intro">
+        <h2 id="pipeline-title">Selected medicines and programs</h2>
+        {onSearch && <button className="text-link" type="button" aria-haspopup="dialog" onClick={onSearch}>
+          <Search size={21} aria-hidden="true" /> Search all five programs
+        </button>}
+      </div>
+      <div className="pipeline-toolbar">
+        <div className="therapy-tabs" role="group" aria-label="Filter by therapeutic area">
+          {areas.map(item => <button type="button" key={item} onClick={() => setArea(item)} aria-pressed={item === area}>{item}</button>)}
+        </div>
+        <label className="therapy-filter">
+          <span className="sr-only">Filter by therapeutic area</span>
+          <select value={area} onChange={event => setArea(event.target.value)}>{areas.map(item => <option key={item}>{item}</option>)}</select>
+          <ChevronDown size={18} aria-hidden="true" />
+        </label>
+        <label className="stage-filter">
+          <span className="sr-only">Filter by development stage</span>
+          <select ref={stageFilter} value={stage} onChange={event => setStage(event.target.value)}>{stages.map(item => <option key={item}>{item}</option>)}</select>
+          <ChevronDown size={18} aria-hidden="true" />
+        </label>
+      </div>
+      <p className="sr-only" role="status">{filtered.length} of {pipelineMedicines.length} programs</p>
+      <div className="pipeline-grid">
+        {filtered.map(medicine => <button type="button" key={medicine.name} className="pipeline-card" onClick={() => onMedicine(medicine)} aria-haspopup="dialog">
+          <span className="medicine-name"><strong>{medicine.name}</strong><span>{medicine.generic}</span></span>
+          <span className="medicine-focus"><span>{medicine.area}</span><span>{medicine.condition}</span></span>
+          <span className="medicine-status">{statusLabel(medicine)}</span>
+          <ArrowRight size={24} aria-hidden="true" />
+        </button>)}
+        {!filtered.length && <div className="empty-pipeline">
+          <p>No programs in this selection match both filters.</p>
+          <button type="button" className="text-link" onClick={resetFilters}>Clear filters</button>
+        </div>}
+      </div>
+      <div className="pipeline-footer">
+        <p>Reviewed {researchDate}. Each approval applies only to the region shown.</p>
+        <a className="text-link" href={sources.pipeline} target="_blank" rel="noreferrer">See the full R&amp;D pipeline <ArrowRight size={20} aria-hidden="true" /></a>
+      </div>
+    </div>
+  </section>;
 }

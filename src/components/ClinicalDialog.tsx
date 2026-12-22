@@ -1,5 +1,5 @@
-import { useEffect, useRef, type ReactNode } from 'react';
-import { X } from 'lucide-react';
+import { useLayoutEffect, useRef, type ReactNode } from 'react';
+import { X } from 'runeicons-react/icons/X';
 
 export function ClinicalDialog({ title, children, onClose, wide = false }: {
   title: string;
@@ -9,8 +9,9 @@ export function ClinicalDialog({ title, children, onClose, wide = false }: {
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
+  const pressedBackdrop = useRef(false);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const dialog = ref.current;
     const opener = document.activeElement;
     const previousOverflow = document.body.style.overflow;
@@ -23,13 +24,20 @@ export function ClinicalDialog({ title, children, onClose, wide = false }: {
     };
   }, []);
 
-  useEffect(() => { closeButton.current?.focus({ preventScroll: true }); }, [title]);
+  useLayoutEffect(() => {
+    const dialog = ref.current;
+    if (!dialog) return;
+    dialog.scrollTop = 0;
+    const target = dialog.querySelector<HTMLInputElement>('input') ?? closeButton.current;
+    target?.focus({ preventScroll: true });
+  }, [title]);
 
-  return <dialog ref={ref} className={`clinical-dialog ${wide ? 'dialog-wide' : ''}`} aria-label={title} onCancel={onClose} onClick={event => {
-    if (event.target === event.currentTarget) onClose();
-  }}>
+  return <dialog ref={ref} className={wide ? 'clinical-dialog dialog-wide' : 'clinical-dialog'} aria-label={title}
+    onCancel={onClose}
+    onPointerDown={event => { pressedBackdrop.current = event.target === event.currentTarget; }}
+    onClick={event => { if (pressedBackdrop.current && event.target === event.currentTarget) onClose(); }}>
     <div className="dialog-inner">
-      <button ref={closeButton} type="button" className="icon-button dialog-close" aria-label="Close dialog" onClick={onClose}><X size={22} /></button>
+      <button ref={closeButton} type="button" className="dialog-close" aria-label="Close dialog" onClick={onClose}><X size={22} aria-hidden="true" /></button>
       {children}
     </div>
   </dialog>;
