@@ -50,7 +50,10 @@ export function Model({
         if (!entry.isIntersecting) return;
         observer.disconnect();
         const texture = !study && specimen === 'cell' ? new Image() : undefined;
-        if (texture) texture.src = imagePath('ruffles.webp');
+        if (texture) {
+          const compact = node.clientWidth < 540;
+          texture.src = imagePath(compact ? 'ruffles-small.webp' : 'ruffles.webp');
+        }
         Promise.all([import('./renderer'), texture?.decode()])
           .then(([{ mount }]) => {
             if (!disposed) control.current = mount(node, specimen, show, texture, study);
@@ -90,6 +93,7 @@ export function Model({
       <div className="sphere">
         <img
           loading={cover ? 'eager' : 'lazy'}
+          fetchPriority={cover ? 'high' : 'auto'}
           alt={names[kind] + (cutawayVisible ? ' cutaway illustration' : ' illustration')}
           src={imagePath(cutawayVisible ? 'cutaway.webp' : kind + '.webp')}
           hidden={ready}

@@ -49,14 +49,23 @@ export function Hero({ onStory }: { onStory: (story: PatientStory) => void }) {
     };
   }, [active, motion?.playing]);
   const story = chapters[active];
+  // The portraits overlap the cover, so native lazy loading would fetch every slide.
+  function preparePortrait(index: number) {
+    const item = chapters[index];
+    if (item.slug === 'micro') return;
+    const photo = pictures.current?.children[index].querySelector('img');
+    if (photo && (!photo.src || (photo.complete && !photo.naturalWidth)))
+      photo.src = imagePath(item.image);
+    return photo;
+  }
   const change = async (step: number) => {
     const next = (wanted.current + step + chapters.length) % chapters.length;
     wanted.current = next;
     const scene = pictures.current?.children[next];
-    const photo = scene?.querySelector('img');
     if (!scene) return;
+    const photo = preparePortrait(next);
     try {
-      if (next !== 0) await photo?.decode();
+      if (photo) await photo.decode();
     } catch {
       if (next === wanted.current) {
         setFailed(true);
@@ -162,7 +171,7 @@ export function Hero({ onStory }: { onStory: (story: PatientStory) => void }) {
                 <Model kind="cell" cover active={active === 0} />
               </>
             ) : (
-              <img className="portrait" src={imagePath(item.image)} alt="" fetchPriority="low" />
+              <img className="portrait" alt="" />
             )}
           </div>
         ))}
@@ -180,10 +189,18 @@ export function Hero({ onStory }: { onStory: (story: PatientStory) => void }) {
       </div>
       <div className="foot">
         <div className="controls">
-          <button aria-label="Previous story" onClick={() => change(-1)}>
+          <button
+            aria-label="Previous story"
+            onPointerEnter={() => preparePortrait((active + chapters.length - 1) % chapters.length)}
+            onClick={() => change(-1)}
+          >
             <ArrowLeft />
           </button>
-          <button aria-label="Next story" onClick={() => change(1)}>
+          <button
+            aria-label="Next story"
+            onPointerEnter={() => preparePortrait((active + 1) % chapters.length)}
+            onClick={() => change(1)}
+          >
             <ArrowRight />
           </button>
           <div className="steps">
@@ -192,6 +209,7 @@ export function Hero({ onStory }: { onStory: (story: PatientStory) => void }) {
                 key={item.slug}
                 aria-label={'Show ' + item.name}
                 aria-pressed={i === active}
+                onPointerEnter={() => preparePortrait(i)}
                 onClick={() => change(i - wanted.current)}
               >
                 <i />
