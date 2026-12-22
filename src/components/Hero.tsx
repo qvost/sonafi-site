@@ -1,6 +1,8 @@
-import { useRef, useState, type PointerEvent } from 'react';
+import { useContext, useEffect, useRef, useState, type PointerEvent } from 'react';
 import { ArrowLeft } from 'runeicons-react/icons/ArrowLeft';
 import { ArrowRight } from 'runeicons-react/icons/ArrowRight';
+import '../immersive.css';
+import { Motion } from '../interactive-art/specimens/MotionProvider';
 import { Model } from '../interactive-art/specimens/Model';
 import { imagePath, patientStories, type PatientStory } from '../sanofi-content';
 
@@ -12,11 +14,40 @@ const chapters = [
 ] as const;
 
 export function Hero({ onStory }: { onStory: (story: PatientStory) => void }) {
+  const motion = useContext(Motion);
   const [active, setActive] = useState(0);
   const [failed, setFailed] = useState(false);
   const pictures = useRef<HTMLDivElement>(null);
   const start = useRef<number | null>(null);
   const wanted = useRef(0);
+  useEffect(() => {
+    const cover = pictures.current?.parentElement;
+    if (!cover || active !== 0 || !motion?.playing || !window.IntersectionObserver) return;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const { top, height } = cover.getBoundingClientRect();
+      const travel = Math.min(1, Math.max(0, -top / height));
+      cover.style.setProperty('--travel', String(travel));
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) window.addEventListener('scroll', schedule, { passive: true });
+      else window.removeEventListener('scroll', schedule);
+      schedule();
+    });
+    observer.observe(cover);
+    window.addEventListener('resize', schedule);
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+      cover.style.removeProperty('--travel');
+    };
+  }, [active, motion?.playing]);
   const story = chapters[active];
   const change = async (step: number) => {
     const next = (wanted.current + step + chapters.length) % chapters.length;
@@ -38,7 +69,7 @@ export function Hero({ onStory }: { onStory: (story: PatientStory) => void }) {
     if (next === active) return;
     const prior = pictures.current?.children[active];
     pictures.current?.getAnimations({ subtree: true }).forEach((a) => {
-      if (!('transitionProperty' in a)) a.finish();
+      if (a.effect?.getTiming().iterations !== Infinity && !('transitionProperty' in a)) a.finish();
     });
     setActive(next);
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -75,6 +106,7 @@ export function Hero({ onStory }: { onStory: (story: PatientStory) => void }) {
     if (
       e.pointerType !== 'mouse' ||
       !pictures.current ||
+      !motion?.playing ||
       matchMedia('(prefers-reduced-motion: reduce)').matches
     )
       return;
@@ -85,6 +117,7 @@ export function Hero({ onStory }: { onStory: (story: PatientStory) => void }) {
     <section
       id="top"
       className="cover"
+      data-moving={motion?.playing && !motion.obscured && active === 0}
       aria-label="Featured stories"
       onPointerMove={pan}
       onPointerLeave={() => pictures.current?.removeAttribute('style')}
@@ -122,7 +155,10 @@ export function Hero({ onStory }: { onStory: (story: PatientStory) => void }) {
                   <i />
                   <i />
                   <i />
+                  <i />
+                  <i />
                 </div>
+                <div className="near-cell" />
                 <Model kind="cell" cover active={active === 0} />
               </>
             ) : (

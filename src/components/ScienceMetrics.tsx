@@ -7,16 +7,16 @@ import { officialSite, sources } from '../sanofi-content';
 
 const science = [
   {
-    title: 'Immunology',
-    text: 'What happens when the immune system attacks healthy tissue? Sanofi studies the signals behind this response to find new ways to treat inflammatory diseases.',
-    href: sources.immunology,
-    model: 'cell',
-  },
-  {
     title: 'Rare diseases',
     text: 'A change in a single gene can leave cells without an enzyme they need. Sanofi studies ways to replace missing enzymes in rare inherited diseases.',
     href: officialSite + '/en/our-science/therapeutic-areas/rare-diseases-research-development',
     model: 'dna',
+  },
+  {
+    title: 'Immunology',
+    text: 'What happens when the immune system attacks healthy tissue? Sanofi studies the signals behind this response to find new ways to treat inflammatory diseases.',
+    href: sources.immunology,
+    model: 'cell',
   },
   {
     title: 'Vaccines',
@@ -31,8 +31,8 @@ export function ScienceMetrics() {
   const [expanded, expand] = useState(true);
   const area = science[index];
   return (
-    <section className="wrap" id="science" aria-labelledby="science-title">
-      <div className="science-view">
+    <section id="science" aria-labelledby="science-title">
+      <div className="science-view wrap">
         <div className="topics">
           <h2 id="science-title">Our science</h2>
           {science.map((topic, i) => (
@@ -58,7 +58,7 @@ export function ScienceMetrics() {
             </div>
           ))}
         </div>
-        <div key={index} className="visual">
+        <div className="visual">
           <Model kind={area.model} />
         </div>
       </div>

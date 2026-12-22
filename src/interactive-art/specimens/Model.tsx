@@ -4,6 +4,7 @@ import { PlayFill } from 'runeicons-react/icons/PlayFill';
 import { PauseFill } from 'runeicons-react/icons/PauseFill';
 import { Plus } from 'runeicons-react/icons/Plus';
 import { Minus } from 'runeicons-react/icons/Minus';
+import { Layers2 } from 'runeicons-react/icons/Layers2';
 import { Box } from 'runeicons-react/icons/Box';
 import { Motion } from './MotionProvider';
 import { imagePath } from '../../sanofi-content';
@@ -24,9 +25,21 @@ export function Model({
   const canvas = useRef<HTMLCanvasElement>(null);
   const control = useRef<ReturnType<typeof mount>>(undefined);
   const [ready, show] = useState(false);
+  const [inside, cutaway] = useState(true);
+  const [spread, separate] = useState(0);
+  function reset() {
+    separate(0);
+    cutaway(true);
+    control.current?.command('Home');
+  }
   const motion = useContext(Motion);
   if (!motion) throw Error('Model must be used within MotionProvider');
   const { playing, obscured, onExplore, toggle } = motion;
+  const study = !gallery && !cover;
+  // All topics share one cloud. Selection changes its target without recreating WebGL.
+  const initial = useRef(kind);
+  const specimen = study ? initial.current : kind;
+  const cutawayVisible = !study && kind === 'cell' && inside;
   const running = playing && active && (!obscured || gallery);
   useEffect(() => {
     const node = canvas.current;
@@ -36,11 +49,11 @@ export function Model({
       ([entry]) => {
         if (!entry.isIntersecting) return;
         observer.disconnect();
-        const texture = kind === 'cell' ? new Image() : undefined;
+        const texture = !study && specimen === 'cell' ? new Image() : undefined;
         if (texture) texture.src = imagePath('ruffles.webp');
         Promise.all([import('./renderer'), texture?.decode()])
           .then(([{ mount }]) => {
-            if (!disposed) control.current = mount(node, kind, show, texture);
+            if (!disposed) control.current = mount(node, specimen, show, texture, study);
           })
           .catch(() => {
             if (!disposed) show(false);
@@ -53,33 +66,82 @@ export function Model({
       disposed = true;
       observer.disconnect();
       control.current?.dispose();
+      control.current = undefined;
     };
-  }, [kind]);
+  }, [specimen, study]);
+  useEffect(() => {
+    control.current?.choose(kind);
+  }, [kind, ready]);
   useEffect(() => {
     control.current?.play(running);
   }, [ready, running]);
+  useEffect(() => {
+    control.current?.separate(spread / 100);
+  }, [ready, spread]);
+  useEffect(() => {
+    control.current?.setInterior(inside);
+  }, [ready, inside]);
   return (
     <figure
       className={'model ' + (cover ? 'main-model' : gallery ? 'gallery-model' : 'study-model')}
       data-ready={ready}
+      data-inside={inside}
     >
       <div className="sphere">
         <img
           loading={cover ? 'eager' : 'lazy'}
-          alt={names[kind] + ' illustration'}
-          src={imagePath(kind + '.webp')}
+          alt={names[kind] + (cutawayVisible ? ' cutaway illustration' : ' illustration')}
+          src={imagePath(cutawayVisible ? 'cutaway.webp' : kind + '.webp')}
           hidden={ready}
         />
         <canvas
+          onKeyDownCapture={(event) => {
+            if (event.key === 'Home') {
+              separate(0);
+              cutaway(true);
+            }
+          }}
           ref={canvas}
-          aria-label={names[kind] + '. Use arrow keys to turn, plus and minus to zoom, Home to reset.'}
+          aria-label={
+            names[kind] +
+            (cutawayVisible ? ' cutaway' : '') +
+            '. Use arrow keys to turn, plus and minus to zoom, Home to reset.'
+          }
           tabIndex={ready && active ? 0 : -1}
         />
+        {ready && !study && kind === 'cell' && (
+          <button
+            className="cutaway"
+            onClick={() => {
+              separate(0);
+              cutaway(!inside);
+            }}
+          >
+            <Layers2 size={19} />
+            {inside ? 'Show surface' : 'See inside'}
+          </button>
+        )}
       </div>
       <figcaption className="model-tools">
-        {!cover && !gallery && (
+        {ready && gallery && kind === 'cell' && (
+          <label className="separate-layers">
+            Separate layers
+            <input
+              type="range"
+              aria-valuetext={spread + '% separated'}
+              min="0"
+              max="100"
+              value={spread}
+              onChange={(e) => {
+                cutaway(true);
+                separate(e.currentTarget.valueAsNumber);
+              }}
+            />
+          </label>
+        )}
+        {study && (
           <span>
-            <strong>{names[kind]}</strong>
+            <strong>{ready && kind === 'cell' ? 'Cell signaling' : names[kind]}</strong>
             {ready && 'Drag to rotate'}
           </span>
         )}
@@ -90,7 +152,7 @@ export function Model({
             3D gallery
           </button>
         )}
-        {ready && !cover && (
+        {ready && gallery && (
           <>
             <button aria-label="Zoom out" onClick={() => control.current?.command('-')}>
               <Minus size={18} />
@@ -98,7 +160,7 @@ export function Model({
             <button aria-label="Zoom in" onClick={() => control.current?.command('+')}>
               <Plus size={18} />
             </button>
-            <button aria-label="Reset view" onClick={() => control.current?.command('Home')}>
+            <button aria-label="Reset view" onClick={reset}>
               <RotateCcw size={19} />
             </button>
           </>

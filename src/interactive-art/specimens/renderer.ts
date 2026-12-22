@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { createStudy } from './particleStudy';
+import { createInterior } from './interior';
 import { createSpecimen, type Specimen } from './specimens';
 
 export function mount(
@@ -6,6 +8,7 @@ export function mount(
   kind: Specimen,
   onReady: (value: boolean) => void,
   texture?: HTMLImageElement,
+  particles = false,
 ) {
   const gl = canvas.getContext('webgl2', { alpha: true, antialias: false });
   if (!gl) return;
@@ -19,7 +22,15 @@ export function mount(
     detail.wrapS = THREE.RepeatWrapping;
     detail.needsUpdate = true;
   }
-  object.add(createSpecimen(kind, detail));
+  const aperture = new THREE.Uniform(0.76);
+  const study = particles ? createStudy(kind) : null;
+  let entry = 1;
+  const interior = kind === 'cell' && detail ? createInterior(detail) : null;
+  const specimen = study?.points ?? createSpecimen(kind, detail, aperture);
+  object.add(specimen);
+  if (interior) object.add(interior.inside, interior.center);
+  const inverse = new THREE.Quaternion();
+  let separation = 0;
   scene.add(object);
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   let x = 0,
@@ -32,6 +43,8 @@ export function mount(
     turning = false,
     visible = false,
     held = false;
+  let opening = 1,
+    target = 1;
   let request = 0,
     last = 0,
     dirty = true,
@@ -39,15 +52,30 @@ export function mount(
   function render(time: number) {
     request = 0;
     if (!visible || document.hidden || renderer.getContext().isContextLost()) return;
-    const dt = Math.min((time - last) / 1000, 0.055);
+    const dt = Math.min((time - last) / 1000, 0.095);
     const moving = turning && !held;
-    if (!moving && !dirty && Math.abs(dx) + Math.abs(dy) < 0.0003) return;
-    if (!dirty && dt < 0.031) {
+
+    if (!dirty && dt < 0.029) {
       request = requestAnimationFrame(render);
       return;
     }
     last = time;
-    if (moving) y += 0.096 * dt;
+    const morphing = study?.update(dt, moving, reduce.matches || !turning, canvas.width, entry);
+    if (moving && !study) y += 0.096 * dt;
+    if (interior) {
+      opening =
+        reduce.matches || !turning
+          ? target
+          : THREE.MathUtils.clamp(opening + (target ? 1 : -1) * dt * 1.32, 0, 1);
+      const amount = THREE.MathUtils.smootherstep(opening, 0, 1);
+      aperture.value = 1.02 - 0.274 * amount;
+      interior.inside.visible = interior.center.visible = opening > 0;
+      interior.inside.rotation.y = -0.54 * Math.sin(y);
+      interior.inside.rotation.z = 0.2 * Math.sin(y * 0.65);
+      camera.zoom =
+        (1 + 0.085 * THREE.MathUtils.smoothstep(opening, 0.31, 1)) * (1 - 0.386 * separation);
+      camera.updateProjectionMatrix();
+    }
     if (!held) {
       x += dx * dt;
       y += dy * dt;
@@ -56,21 +84,34 @@ export function mount(
     }
     object.rotation.set(x, y, 0, 'XYZ');
     object.scale.setScalar(zoom);
+    if (interior) {
+      // Offset along the camera plane so each part stays visible even after a half turn.
+      inverse.copy(object.quaternion).invert();
+      specimen.position.set(-0.88, -0.36, 0).applyQuaternion(inverse).multiplyScalar(separation);
+      interior.inside.position.set(0.36, 0.085, 0).applyQuaternion(inverse).multiplyScalar(separation);
+      interior.center.position.set(1.35, 0.58, 0).applyQuaternion(inverse).multiplyScalar(separation);
+    }
     renderer.render(scene, camera);
     if (!ready) {
       ready = true;
       onReady(true);
     }
     dirty = false;
-    if (moving || (!held && Math.abs(dx) + Math.abs(dy) > 0.0003))
+    if (morphing || opening !== target || moving || (!held && Math.abs(dx) + Math.abs(dy) > 0.0003))
       request = requestAnimationFrame(render);
   }
   function draw() {
     dirty = true;
     if (!request) request = requestAnimationFrame(render);
   }
+  function progress() {
+    const rect = canvas.getBoundingClientRect();
+    entry = THREE.MathUtils.smoothstep((innerHeight - rect.top) / rect.height, 0, 0.86);
+    if (visible && turning) draw();
+  }
   const resize = new ResizeObserver(() => {
-    const size = Math.min(880, Math.round(canvas.clientWidth * Math.min(window.devicePixelRatio, 2)));
+    if (study) progress();
+    const size = Math.min(1130, Math.round(canvas.clientWidth * Math.min(window.devicePixelRatio, 2)));
     if (size) {
       renderer.setSize(size, size, false);
       draw();
@@ -79,12 +120,23 @@ export function mount(
   resize.observe(canvas);
   const visibility = new IntersectionObserver(([e]) => {
     visible = e.isIntersecting;
+    if (study && visible) progress();
     draw();
   });
   visibility.observe(canvas);
   const events = new AbortController();
   const options = { signal: events.signal };
   document.addEventListener('visibilitychange', draw, options);
+  if (study) {
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (visible && turning) progress();
+      },
+      { ...options, passive: true },
+    );
+    canvas.addEventListener('pointerleave', () => study.hover.set(5, 5), options);
+  }
   canvas.addEventListener(
     'webglcontextlost',
     () => {
@@ -114,6 +166,13 @@ export function mount(
   canvas.addEventListener(
     'pointermove',
     (e) => {
+      if (study && turning && !reduce.matches && e.pointerType === 'mouse') {
+        const rect = canvas.getBoundingClientRect();
+        study.hover.set(
+          (2 * (e.clientX - rect.left)) / rect.width - 1,
+          1 - (2 * (e.clientY - rect.top)) / rect.height,
+        );
+      }
       if (!held || !canvas.hasPointerCapture(e.pointerId)) return;
       const scale = 5.4 / canvas.clientWidth;
       const mx = (e.clientX - px) * scale,
@@ -184,6 +243,19 @@ export function mount(
     play(value: boolean) {
       turning = value;
       dx = dy = 0;
+      if (study && visible) progress();
+      draw();
+    },
+    choose(kind: Specimen) {
+      study?.select(kind);
+      draw();
+    },
+    separate(amount: number) {
+      separation = amount;
+      draw();
+    },
+    setInterior(value: boolean) {
+      if (interior) target = value ? 1 : 0;
       draw();
     },
     command,
@@ -193,7 +265,7 @@ export function mount(
       resize.disconnect();
       visibility.disconnect();
       scene.traverse((child) => {
-        if (child instanceof THREE.Mesh) {
+        if (child instanceof THREE.Mesh || child instanceof THREE.Points) {
           child.geometry.dispose();
           child.material.dispose();
           if (child instanceof THREE.InstancedMesh) child.dispose();

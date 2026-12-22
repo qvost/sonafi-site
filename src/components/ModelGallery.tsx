@@ -9,7 +9,7 @@ const illustrations = [
     kind: 'cell',
     label: 'Cell',
     description:
-      'Immune cells exchange chemical signals. These messages help coordinate how the body responds to an infection.',
+      'The purple membrane surrounds the cell. In the cutaway, the nucleus appears in orange and the mitochondria in blue.',
   },
   {
     kind: 'dna',
@@ -43,7 +43,12 @@ export function ModelGallery({ initial }: { initial: Specimen }) {
             aria-pressed={item.kind === kind}
             onClick={() => select(item.kind)}
           >
-            <img src={imagePath(item.kind + '.webp')} width="64" height="64" alt="" />
+            <img
+              src={imagePath(item.kind === 'cell' ? 'cutaway.webp' : item.kind + '.webp')}
+              width="64"
+              height="64"
+              alt=""
+            />
             {item.label}
           </button>
         ))}

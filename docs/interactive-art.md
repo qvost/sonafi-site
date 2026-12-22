@@ -3,7 +3,9 @@
 The homepage uses the Three.js viewer in `src/interactive-art/specimens/`. Open the gallery on the first slide or from a science topic. Each topic opens the gallery with the corresponding model selected.
 
 - `specimens.ts` builds the cell, double helix and antibody. The cell uses a surface texture from a more detailed model, stored in `public/images/ruffles.webp`.
-- `renderer.ts` handles pointer movement, keyboard controls, the camera and drawing. A model stops drawing while offscreen or in a hidden tab. The canvas is capped at 880 pixels on each side.
+- `renderer.ts` handles pointer movement, keyboard controls, the camera and drawing. A model stops drawing while offscreen or in a hidden tab. The canvas is capped at 1,130 pixels on each side.
+- `interior.ts` builds the nucleus, folds and organelles. A view-relative cut in the cell surface keeps the interior visible while the visitor rotates the model. The gallery slider separates three groups along the camera plane.
+- `particleStudy.ts` gives each particle three positions. Changing science topics moves the particles between a DNA helix, two signaling cells and an antibody. Motion starts paused when the browser requests reduced motion.
 - `Model.tsx` displays a still until the first frame draws. It restores the still on WebGL context loss. `MotionProvider.tsx` shares the rotation preference across viewers and responds to changes in reduced motion.
 - `src/components/ModelGallery.tsx` pairs each model with a short explanation. Drag to rotate. With a model focused, use the arrow keys to turn, plus and minus to zoom, and Home to reset. Press Escape to return to the page.
 

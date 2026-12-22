@@ -65,8 +65,10 @@ export default function SanofiApp() {
       </a>
       <Navbar onSearch={openSearch} onCountries={openCountries} light={light} onTheme={toggleTheme} />
       <main id="main-content">
-        <Hero onStory={openStory} />
-        <ScienceMetrics />
+        <div className="discovery">
+          <Hero onStory={openStory} />
+          <ScienceMetrics />
+        </div>
         <ResearchPipeline />
         <PipelineMatrix onMedicine={openMedicine} onSearch={openSearch} />
         <BrandJourney onStory={openStory} />

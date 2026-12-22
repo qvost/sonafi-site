@@ -428,48 +428,6 @@ svg path {
     opacity: 1;
   }
 }
-#science {
-  padding-block: clamp(65px, 8vw, 150px);
-}
-.science-view {
-  display: grid;
-  grid-template-columns: 1fr 1.18fr;
-  align-items: center;
-  gap: min(8vw, 152px);
-}
-.topics h2 {
-  font-size: clamp(54px, 6.3vw, 105px);
-  letter-spacing: -0.06em;
-  line-height: 1;
-  margin-bottom: 0.7em;
-}
-.topics button {
-  font-size: clamp(25px, 2.4vw, 42px);
-  letter-spacing: -0.04em;
-  width: 100%;
-  padding: 14px 0;
-  justify-content: space-between;
-}
-.topics button[aria-expanded='true'],
-.topics button:hover,
-.summary a {
-  color: var(--iris);
-}
-.summary {
-  padding-bottom: 20px;
-  animation: enter 0.4s both;
-}
-.summary p {
-  font-size: 18px;
-  line-height: 1.52;
-  max-width: 48ch;
-  color: var(--muted);
-  margin: 10px 0;
-}
-.visual {
-  position: relative;
-  animation: enter 0.55s both;
-}
 @media (max-width: 1140px) {
   .navigation {
     display: none;
@@ -553,19 +511,6 @@ svg path {
   }
 }
 @media (max-width: 850px) {
-  .science-view {
-    grid-template-columns: 1fr;
-  }
-  .visual {
-    width: 100%;
-    justify-self: center;
-  }
-  .topics h2 {
-    margin-bottom: 26px;
-  }
-  .visual {
-    max-width: 600px;
-  }
   .meet img {
     width: 86px;
     height: 64px;
@@ -667,9 +612,6 @@ svg path {
   }
   .controls {
     gap: 7px;
-  }
-  .summary p {
-    font-size: 16px;
   }
 }
 @media (max-width: 375px) {
@@ -787,38 +729,6 @@ svg path {
 .meet {
   pointer-events: auto;
 }
-.study-model .model-tools {
-  padding: 0 2vw 24px;
-  margin-top: -24px;
-}
-.study-model .model-tools span {
-  margin-right: auto;
-  color: #695b77;
-  font-size: 14px;
-}
-.study-model strong {
-  display: block;
-  color: var(--ink);
-  font-size: 19px;
-  font-weight: 400;
-}
-.study-model button {
-  background: #ffffffad;
-}
-.visual {
-  --ink: #21162d;
-  --iris: #7300d6;
-  color: var(--ink);
-  border-radius: 36px;
-  background:
-    radial-gradient(ellipse at 30% 15%, #fff5ff, transparent 70%),
-    linear-gradient(155deg, #d7c4ff, #e7e2ff 66%, #feeaff);
-  overflow: hidden;
-}
-.study-model .sphere {
-  width: 94%;
-  margin: auto;
-}
 .drift {
   position: absolute;
   inset: -4%;
@@ -870,25 +780,6 @@ svg path {
   }
   .wei .portrait {
     top: 12%;
-  }
-  .study-model .model-tools {
-    margin: 0;
-    padding: 0 14px 16px;
-    gap: 4px;
-  }
-  .study-model .model-tools button {
-    width: 40px;
-    min-height: 40px;
-    height: 40px;
-  }
-  .study-model strong {
-    font-size: 16px;
-  }
-  .study-model .model-tools span {
-    font-size: 12px;
-  }
-  .visual {
-    border-radius: 23px;
   }
   .intro h1 {
     font-size: clamp(62px, 16.7vw, 82px);
@@ -1027,36 +918,14 @@ svg path {
   .xavier:after {
     background: linear-gradient(#11173177, transparent 26%, #11152a15 36%, #121c38b8 55%, #141628ea 87%);
   }
-  .main-model .sphere {
-    clip-path: circle(49%);
-  }
   .intro {
     z-index: 1;
   }
   .foot {
     z-index: 1;
   }
-  .study-model .model-tools {
-    flex-wrap: wrap;
-  }
-  .study-model .model-tools span {
-    min-width: 84px;
-  }
-  .study-model .model-tools strong {
-    max-width: 14ch;
-  }
 }
 @media (max-width: 370px) {
-  .study-model .model-tools span {
-    width: 100%;
-  }
-  .study-model .model-tools {
-    padding-left: 18px;
-  }
-  .study-model .model-tools button {
-    width: 44px;
-    height: 44px;
-  }
   .cover {
     padding-bottom: 96px;
   }
@@ -1126,18 +995,6 @@ svg path {
 .main-model .model-tools span {
   margin-right: 12px;
 }
-.study-model .model-tools {
-  min-height: 70px;
-}
-.study-model .model-tools .open-gallery {
-  position: absolute;
-  top: 18px;
-  right: 18px;
-  font-size: 14px;
-  min-height: 42px;
-  height: 42px;
-  padding: 0 15px;
-}
 @media (max-width: 800px) {
   .main-model .model-tools span {
     display: none;
@@ -1148,16 +1005,6 @@ svg path {
     padding: 0 14px;
     font-size: 14px;
     gap: 6px;
-  }
-  .study-model .model-tools .open-gallery {
-    top: 10px;
-    right: 10px;
-  }
-  .study-model .model-tools {
-    min-height: 62px;
-  }
-  .study-model .sphere {
-    margin-top: 24px;
   }
 }
 @media (max-width: 375px) {

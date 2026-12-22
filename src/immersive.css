@@ -1,0 +1,487 @@
+.cutaway {
+  position: absolute;
+  bottom: 14%;
+  left: 12%;
+  pointer-events: auto;
+  padding: 0 18px;
+  background: rgba(32, 11, 72, 0.68);
+  backdrop-filter: blur(18px) saturate(125%);
+  color: #fff;
+  font-size: 16px;
+  min-height: 48px;
+  border-radius: 50px;
+  white-space: nowrap;
+  z-index: 1;
+}
+.cutaway:hover {
+  background: white;
+  color: #39164c;
+}
+.cover .intro .cta {
+  background: white;
+  color: #29183d;
+}
+.cover .intro .cta:hover {
+  background: #ece2ff;
+}
+.cover .intro .cta svg {
+  color: #7300d6;
+}
+.gallery.micro {
+  background:
+    radial-gradient(ellipse at 73% 39%, #aa398c88, transparent 42%),
+    radial-gradient(ellipse at 85% 64%, #4242f597, transparent 47%),
+    radial-gradient(ellipse at 48% 90%, #7c287780, transparent 50%),
+    linear-gradient(105deg, #090820, #200e40 65%, #0d0a30);
+}
+@media (max-width: 660px) {
+  .cover .main-model .sphere {
+    clip-path: none;
+  }
+  .cutaway {
+    bottom: 12%;
+    left: 7%;
+    font-size: 14px;
+    min-height: 44px;
+    padding-inline: 14px;
+  }
+}
+.scene.micro {
+  background:
+    radial-gradient(ellipse at 66% 51%, #a82e6f73, transparent 44%),
+    radial-gradient(ellipse at 94% 62%, #423adb8c, transparent 45%),
+    radial-gradient(ellipse at 48% 92%, #751f6560, transparent 46%),
+    linear-gradient(112deg, #07071c, #230e42 69%, #100c33);
+}
+.scene.micro:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 75% 46%, #f44ca020 12%, transparent 48%);
+}
+.drift i:nth-child(2),
+.drift i:nth-child(4),
+.drift i:nth-child(5),
+.drift i:nth-child(6),
+.near-cell {
+  background: url('/images/erythrocyte.webp') center / contain no-repeat;
+}
+.drift i:nth-child(2) {
+  width: 14vw;
+  left: 41%;
+  top: 67%;
+  rotate: 33deg;
+  filter: blur(1px);
+  opacity: 0.96;
+}
+.drift i:nth-child(3) {
+  width: 13vw;
+  right: -1%;
+  top: 35%;
+  filter: blur(5px);
+  opacity: 0.53;
+}
+.drift i:nth-child(4) {
+  width: 9vw;
+  right: 1%;
+  top: 11.5%;
+  rotate: -36deg;
+  filter: blur(2px);
+}
+.drift i:nth-child(5) {
+  width: 8vw;
+  left: 46%;
+  top: 19%;
+  rotate: -30deg;
+  filter: blur(1.5px);
+  opacity: 0.67;
+  background-image: url('/images/erythrocyte-side.webp');
+}
+.drift i:nth-child(6) {
+  width: 4.5vw;
+  left: 38%;
+  top: 68%;
+  rotate: 65deg;
+  opacity: 0.57;
+  filter: blur(3px);
+}
+.drift {
+  opacity: 1;
+}
+.near-cell {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  width: min(28vw, 48svh);
+  aspect-ratio: 1;
+  right: -13%;
+  top: 60%;
+  rotate: -44deg;
+  filter: blur(7px);
+  background-image: url('/images/erythrocyte-side.webp');
+  opacity: 0.83;
+  transition: transform 1s ease-out;
+  transform: translate3d(calc(var(--dx, 0px) * -2.8), calc(var(--dy, 0px) * -2.8), 0);
+}
+.main-model .model-tools,
+.main-model .cutaway {
+  z-index: 2;
+}
+.drift i,
+.near-cell {
+  animation: fluid-motion 16s -3s ease-in-out infinite alternate paused;
+}
+.drift i:nth-child(2n) {
+  animation-delay: -12s;
+  animation-duration: 15s;
+}
+.drift i:nth-child(3n) {
+  animation-delay: -4s;
+  animation-duration: 11s;
+}
+.cover[data-moving='true'] :is(.drift i, .near-cell) {
+  animation-play-state: running;
+}
+@keyframes fluid-motion {
+  from {
+    translate: -10% 9%;
+  }
+  to {
+    translate: 12% -12%;
+  }
+}
+@media (max-aspect-ratio: 1/1) {
+  .drift i:nth-child(2) {
+    width: 25vw;
+    left: 13%;
+    top: 22%;
+  }
+  .drift i:nth-child(5) {
+    left: 30%;
+    top: 14%;
+    width: 12vw;
+  }
+  .drift i:nth-child(6) {
+    left: 87%;
+    width: 10vw;
+    top: 62%;
+  }
+  .near-cell {
+    top: 43%;
+    width: 37vw;
+    right: -15%;
+  }
+}
+@media (max-width: 660px) {
+  .drift i:nth-child(2) {
+    width: 32vw;
+    left: -9%;
+    top: 16%;
+  }
+  .drift i:nth-child(4) {
+    width: 20vw;
+    right: 3%;
+    top: 12%;
+  }
+  .drift i:nth-child(5) {
+    width: 13vw;
+    left: 8%;
+    top: 37%;
+  }
+  .drift i:nth-child(6) {
+    left: 88%;
+    top: 53%;
+    width: 16vw;
+  }
+  .near-cell {
+    width: 49vw;
+    top: 32%;
+    right: -23%;
+    filter: blur(3.5px);
+  }
+  .drift i:first-child {
+    top: 28%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .near-cell {
+    transform: none;
+  }
+}
+
+.discovery {
+  background: #09081b;
+  color: white;
+  overflow: clip;
+}
+.discovery .cover {
+  background: transparent;
+}
+.discovery .scene.micro {
+  --distance: var(--travel, 0);
+}
+.discovery .scene.micro:after {
+  display: block;
+  background: linear-gradient(transparent 4%, #09081b 94%);
+  opacity: clamp(0, var(--distance) * 3, 1);
+}
+.cover .main-model .sphere {
+  z-index: 1;
+}
+.cover .main-model .sphere :is(img, canvas) {
+  opacity: clamp(0, 1.18 - var(--distance) * 1.51, 1);
+}
+.cover .main-model .sphere canvas,
+.cover .main-model .sphere img {
+  transform: translate(calc(var(--distance) * -25%), calc(var(--distance) * 35%))
+    rotate(calc(var(--distance) * -28deg)) scale(calc(1 + var(--distance) * var(--distance) * 2.65));
+}
+.cover .near-cell {
+  opacity: clamp(0, 1 - var(--distance) * 1.5, 0.83);
+  scale: calc(1 + 0.7 * var(--distance));
+}
+.discovery #science {
+  position: relative;
+  isolation: isolate;
+}
+#science:before {
+  mask-image: linear-gradient(transparent, #000 23%);
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 58% 70% at 23% 49%, #241d5a 0%, #0e1135 53%, transparent 92%),
+    radial-gradient(ellipse 36% 65% at 99% 100%, #221046, transparent);
+}
+.science-view.wrap {
+  display: grid;
+  align-items: center;
+  min-height: max(690px, 100svh);
+  padding-block: 60px;
+  grid-template-columns: minmax(0, 1.13fr) minmax(0, 1fr);
+  gap: 7vw;
+}
+#science .topics {
+  grid-column: 2;
+  grid-row: 1;
+  min-height: clamp(485px, 40vw, 700px);
+  align-self: center;
+}
+#science .topics button {
+  color: #c1bdd7;
+  width: 100%;
+  justify-content: space-between;
+  letter-spacing: -0.04em;
+  transition:
+    color 0.25s,
+    translate 0.3s;
+  padding: 15px 0;
+  font-size: clamp(29px, 2.73vw, 52px);
+}
+#science .topics button:is([aria-expanded='true'], :hover) {
+  color: white;
+}
+#science .topics button svg {
+  color: #be98ff;
+}
+#science .topics button:hover {
+  translate: 4px 0;
+}
+#science .topics h2 {
+  font-size: clamp(52px, 6vw, 110px);
+  margin-bottom: 0.6em;
+}
+#science .summary {
+  padding-bottom: 20px;
+  animation: enter 0.4s both;
+}
+#science .summary p {
+  margin: 10px 0;
+  max-width: 48ch;
+  line-height: 1.52;
+  color: #dfdef0;
+  font-size: clamp(17px, 1.41vw, 26px);
+  text-wrap: pretty;
+}
+#science .summary a {
+  font-size: clamp(16px, 1.25vw, 21px);
+  color: #cfadff;
+}
+#science .visual {
+  position: relative;
+  grid-column: 1;
+  grid-row: 1;
+  color: white;
+}
+#science .study-model .sphere {
+  width: min(51vw, 84svh, 960px);
+  margin: 0 0 0 50%;
+  translate: -50% 0;
+}
+#science .study-model .model-tools {
+  position: relative;
+  display: flex;
+  gap: 9px;
+  margin: -3vw auto 0;
+  padding: 0;
+  min-height: 48px;
+  max-width: 670px;
+  align-items: center;
+}
+#science .study-model .model-tools span {
+  margin-right: auto;
+  font-size: 14px;
+  color: #c8c4df;
+}
+#science .study-model .model-tools strong {
+  display: block;
+  font-weight: 400;
+  font-size: 20px;
+  color: white;
+}
+#science .study-model .model-tools .open-gallery {
+  position: static;
+  font-size: 16px;
+  height: 46px;
+}
+#science .study-model button {
+  background: #ffffff20;
+}
+#science .study-model button:hover {
+  color: #29183d;
+  background: white;
+}
+#science .study-model canvas {
+  mask-image: radial-gradient(closest-side, #000 84%, transparent 100%);
+}
+@media (max-width: 1000px) {
+  .science-view.wrap {
+    gap: 5vw;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+@media (max-width: 850px), (max-aspect-ratio: 1/1) {
+  .science-view.wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    min-height: 0;
+    padding-block: 48px 72px;
+    max-width: 760px;
+  }
+  #science .topics {
+    width: 100%;
+    display: contents;
+  }
+  #science .topics h2 {
+    order: -2;
+    align-self: flex-start;
+    margin-bottom: 0;
+  }
+  #science .topics > div {
+    width: 100%;
+  }
+  #science .visual {
+    order: -1;
+    margin-block: 0 30px;
+    width: 100%;
+    max-width: none;
+  }
+  #science .study-model .sphere {
+    width: min(98vw, 48svh, 674px);
+  }
+  #science .study-model .model-tools {
+    max-width: 100%;
+    margin-top: -8px;
+    flex-wrap: nowrap;
+  }
+  #science .study-model .model-tools strong {
+    font-size: 17px;
+  }
+  #science .study-model .model-tools span {
+    font-size: 13px;
+    min-width: 0;
+    width: auto;
+  }
+  #science .topics button {
+    padding: 10px 0;
+  }
+  #science .summary {
+    padding: 0 0 10px;
+  }
+  #science .summary p {
+    margin: 6px 0;
+  }
+  #science .study-model .model-tools .open-gallery {
+    font-size: 14px;
+    padding: 0 12px;
+    min-width: 0;
+    width: auto;
+    height: 44px;
+  }
+}
+@media (max-width: 440px) {
+  #science .topics h2 {
+    font-size: 48px;
+  }
+  #science .topics button {
+    font-size: 26px;
+  }
+  #science .visual {
+    margin-bottom: 16px;
+  }
+  #science .study-model .model-tools strong {
+    font-size: 16px;
+  }
+  #science .study-model .model-tools {
+    gap: 7px;
+  }
+  #science .summary p {
+    font-size: 16px;
+  }
+}
+@media (max-width: 360px) {
+  #science .study-model .model-tools .open-gallery svg {
+    display: none;
+  }
+  #science .study-model .model-tools .open-gallery {
+    padding: 0 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .discovery .scene.micro {
+    --distance: 0;
+  }
+  #science .topics button:hover {
+    translate: none;
+  }
+}
+
+#science .study-model canvas:focus-visible {
+  mask-image: none;
+}
+@media (min-width: 851px) and (min-aspect-ratio: 1/1) and (max-height: 710px) {
+  .science-view.wrap {
+    min-height: 100svh;
+    padding-block: 32px;
+  }
+  #science .topics {
+    min-height: 0;
+  }
+  #science .topics h2 {
+    font-size: min(5vw, 11svh);
+    margin-bottom: 0.45em;
+  }
+  #science .topics button {
+    padding: 8px 0;
+    font-size: min(3vw, 5.4svh);
+  }
+  #science .summary p {
+    font-size: 17px;
+  }
+  #science .summary {
+    padding: 0;
+  }
+}

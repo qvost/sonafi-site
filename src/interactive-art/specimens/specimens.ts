@@ -13,7 +13,7 @@ function radius({ x, y, z }: THREE.Vector3) {
 }
 
 const varyings = 'varying vec3 N, P, radial, tint; varying vec2 UV;';
-function pigment(map?: THREE.Texture) {
+function pigment(map?: THREE.Texture, aperture?: THREE.Uniform<number>) {
   return new THREE.ShaderMaterial({
     vertexColors: true,
     vertexShader:
@@ -34,17 +34,21 @@ function pigment(map?: THREE.Texture) {
       gl_Position=projectionMatrix*vec4(P,1.);
     }`,
     defines: map ? { MEMBRANE: 1 } : {},
-    uniforms: { detail: { value: map } },
+    side: map ? THREE.DoubleSide : THREE.FrontSide,
+    uniforms: { detail: { value: map }, aperture: aperture ?? { value: 1.1 } },
     fragmentShader:
       varyings +
       `
-    uniform sampler2D detail; uniform mat3 normalMatrix;
+    uniform float aperture; uniform sampler2D detail; uniform mat3 normalMatrix;
     float shine(vec3 n,vec3 d,vec3 v,float power){return pow(max(dot(n,normalize(d+v)),0.),power);}
     void main(){
       vec3 n=normalize(N),v=normalize(-P),r=normalize(radial);
       vec3 key=normalize(vec3(-.62,.78,.17)),blue=normalize(vec3(.72,.15,-.58));
       #ifdef MEMBRANE
+        float cut=aperture-dot(r,normalize(vec3(-.098,.06,1.)));
         vec4 bump=texture2D(detail,UV);
+        cut+=(bump.a-.35)*.036;
+        if(cut<0.)discard;
         n=normalize(normalMatrix*(bump.xyz*2.-1.));
       #endif
       float rim=1.-abs(dot(n,v));
@@ -69,6 +73,13 @@ function pigment(map?: THREE.Texture) {
         c += mix(vec3(.40,.47,1.),vec3(1.,.76,.92),near)*contour*(.46+.50*near);
         c+=vec3(.6,.32,.6)*pow(max(-r.y,0.),4.)*lift*.72;
         c=mix(c,.73+.32*(1.-exp(-max(c-.73,vec3(0.))*2.7)),step(.73,c));
+        if(!gl_FrontFacing) {
+          c=vec3(.082,.03,.235)+.25*c*lift;
+          c+=vec3(.34,.08,.18)*smoothstep(.5,1.,-r.z);
+        } else {
+          c*=vec3(.89,.84,.95)*(.75+.19*lift);
+          c+=vec3(.35,.065,.085)*exp(-cut*9.)+vec3(.92,.64,.46)*exp(-cut*68.);
+        }
       #else
         c=tint*(.55+a*.64)+vec3(.14,.055,.23)*b*b;
         c=mix(c,vec3(.84,.68,1.),pow(rim,2.5)*.86);
@@ -81,8 +92,8 @@ function pigment(map?: THREE.Texture) {
   });
 }
 
-function membrane(group: THREE.Group, map: THREE.Texture) {
-  const material = pigment(map);
+function membrane(group: THREE.Group, map: THREE.Texture, aperture?: THREE.Uniform<number>) {
+  const material = pigment(map, aperture);
   const skin = new THREE.SphereGeometry(1, 155, 99);
   const p = skin.getAttribute('position');
   const v = new V();
@@ -95,7 +106,7 @@ function membrane(group: THREE.Group, map: THREE.Texture) {
   group.add(new THREE.Mesh(skin, material));
 }
 
-export function createSpecimen(kind: Specimen, map?: THREE.Texture) {
+export function createSpecimen(kind: Specimen, map?: THREE.Texture, aperture?: THREE.Uniform<number>) {
   let seed = 193674;
   const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const group = new THREE.Group();
@@ -109,7 +120,7 @@ export function createSpecimen(kind: Specimen, map?: THREE.Texture) {
   }
   if (kind === 'cell') {
     if (!map) throw Error('Missing surface');
-    membrane(group, map);
+    membrane(group, map, aperture);
     for (let i = 0; i < 600; i++) {
       const n = new V().setFromSphericalCoords(1, Math.acos(1 - random() * 2), random() * tau);
       const r = radius(n) + 0.01 + random() ** 4 * 0.22;

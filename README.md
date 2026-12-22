@@ -15,11 +15,11 @@ The build type-checks, bundles and prerenders the homepage to `dist/`. It can be
 
 ## Experience
 
-- The opening slide shows a 3D immune cell. Arrows, swipes and keyboard controls switch to portraits of Céline, Xavier and Wei. Select a portrait to read the story.
-- The 3D gallery lets visitors rotate and zoom an immune cell, DNA double helix and antibody. Focus a model to turn it with arrow keys, zoom with plus and minus, or reset with Home. Escape closes the gallery.
+- The first slide opens on a cutaway of an immune cell. Choose Show surface to close it. Arrows, swipes and keyboard controls switch to portraits of Céline, Xavier and Wei. Select a portrait to read the story.
+- The 3D gallery lets visitors rotate and zoom an immune cell, DNA double helix and antibody. Focus a model to turn it with arrow keys, zoom with plus and minus, or reset with Home. The cell slider separates the membrane, internal structures and nucleus. Escape closes the gallery.
 - Rotation stops offscreen and while the tab is hidden. Reduced motion starts the viewer paused. Each model has a still image for browsers without WebGL 2.
 - The light and dark themes use local typography and photographs. The site remembers the selected theme when storage is available.
-- Three current scientific priorities and dated pipeline totals linked to Sanofi's publications.
+- Choose a research topic to reshape a cloud of particles. Select a sphere or a development stage to see how many clinical projects Sanofi reported at that stage.
 - Five selected medicine/program records with therapy and status filters, region-specific approvals, study links and sources. This selection is distinct from the complete R&D pipeline.
 - Medicine, condition and study search, including Command/Ctrl+K.
 - Three real published stories, four dated news items, access and climate sections, a country directory and an on-demand partnership film.
@@ -31,7 +31,7 @@ The build type-checks, bundles and prerenders the homepage to `dist/`. It can be
 - [Artwork and interaction](docs/interactive-art.md) covers the gallery and the archived Canvas prototype.
 - [Earlier performance measurements](docs/performance.md) describe the previous version. They do not measure the 3D redesign.
 
-Edit the dated content in `src/sanofi-content.ts`, the page sections and dialogs in `src/components/` and the 3D viewer in `src/interactive-art/specimens/`. Theme and layout rules are in `src/styles.css`, `src/editorial.css`, `src/medicine.css` and `src/gallery.css`. The prerendering script is `scripts/prerender.mjs`.
+Edit the dated content in `src/sanofi-content.ts`, the page sections and dialogs in `src/components/` and the 3D scenes in `src/interactive-art/specimens/` and `src/interactive-art/pipeline/`. Theme and layout rules are in `src/styles.css`, `src/immersive.css`, `src/editorial.css`, `src/medicine.css` and `src/gallery.css`. The prerendering script is `scripts/prerender.mjs`.
 
 The entry bundle contains the page and its controls. Artwork code loads when its region enters view. Dialog content loads when opened. The 15-second film is requested only after the visitor chooses it. No animation framework, CSS utility compiler, opening preloader or third-party tracker is needed.
 
