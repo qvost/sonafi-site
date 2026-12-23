@@ -8,6 +8,8 @@
   const getContext = HTMLCanvasElement.prototype.getContext;
   let phase = 'opening';
   let reopenedBeforeRelease = false;
+  let handledDuringSetup = false;
+  let firstDNA;
   let timer;
 
   // Reopen on removal, before waiting for the cancelled renderer to release its context.
@@ -27,13 +29,18 @@
     }
   });
 
+  function readFrame(canvas, gl) {
+    const data = new Uint8Array(canvas.width * canvas.height * 4);
+    gl.readPixels(0, 0, canvas.width, canvas.height, gl.RGBA, gl.UNSIGNED_BYTE, data);
+    return data;
+  }
+
   async function pixels(canvas, action) {
     const record = observed.get(canvas);
-    const { gl } = record;
-    const data = new Uint8Array(canvas.width * canvas.height * 4);
+    let data;
     // Capture the DNA point cloud before the compositor clears the drawing buffer.
     record.capture = () => {
-      gl.readPixels(0, 0, canvas.width, canvas.height, gl.RGBA, gl.UNSIGNED_BYTE, data);
+      data = readFrame(canvas, record.gl);
     };
     action();
     await frame();
@@ -60,6 +67,11 @@
         return gl;
       const record = { gl, draws: 0, drawArrays: gl.drawArrays, drawElements: gl.drawElements };
       observed.set(this, record);
+      if (this.ariaLabel.startsWith('DNA double helix')) {
+        record.capture = () => {
+          firstDNA = readFrame(this, gl);
+        };
+      }
       for (const method of ['drawArrays', 'drawElements']) {
         gl[method] = function (...params) {
           record.draws++;
@@ -72,11 +84,22 @@
         timer = setTimeout(() => {
           if (
             !this.closest('.gallery-model[data-ready="false"]') ||
-            this.previousElementSibling.hidden
+            this.previousElementSibling.hidden ||
+            record.draws
           ) {
             phase = 'missed the loading state';
             return;
           }
+          const { left, top, width, height } = this.getBoundingClientRect();
+          const hit = document.elementFromPoint(left + width / 2, top + height / 2);
+          this.focus({ preventScroll: true });
+          handledDuringSetup =
+            hit === this &&
+            document.activeElement === this &&
+            ['+', 'ArrowRight'].every((key) => {
+              const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
+              return !this.dispatchEvent(event);
+            });
           phase = 'closing';
           find('.dialog-close').click();
         }, 0);
@@ -100,6 +123,8 @@
     const zoom = await pixels(canvas, () => button('Zoom in').click());
     const restored = await pixels(canvas, reset);
     const same = (a, b) => a.length === b.length && a.every((byte, i) => byte === b[i]);
+    if (!handledDuringSetup) throw Error('Loading cell missed the first input');
+    if (!firstDNA || !same(firstDNA, initial)) throw Error('DNA inherited the cell pose');
     if (same(initial, turn) || same(turn, zoom) || !same(initial, restored)) {
       throw Error('DNA did not turn, zoom and reset correctly');
     }
@@ -120,6 +145,8 @@
       throw Error('Only the newly selected DNA should finish');
     }
     return {
+      handledDuringSetup,
+      neutralFirstDNAFrame: true,
       reopenedBeforeRelease,
       discarded: abandoned.length,
       staleDraws: 0,

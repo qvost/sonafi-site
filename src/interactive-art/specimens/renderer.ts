@@ -18,10 +18,7 @@ export async function mount(
   async function checkpoint() {
     if (performance.now() - started < 12) return;
     await new Promise<void>((resolve) => setTimeout(resolve, 0));
-    if (signal.aborted) {
-      gl?.getExtension('WEBGL_lose_context')?.loseContext();
-      signal.throwIfAborted();
-    }
+    signal.throwIfAborted();
     started = performance.now();
   }
   const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 12);
@@ -36,11 +33,6 @@ export async function mount(
   const aperture = new THREE.Uniform(0.76);
   const study = particles ? createStudy(kind) : null;
   let entry = 1;
-  const interior = kind === 'cell' && detail ? await createInterior(detail, checkpoint) : null;
-  const specimen = study?.points ?? (await createSpecimen(kind, detail, aperture, checkpoint));
-  const renderer = new THREE.WebGLRenderer({ canvas, context: gl, alpha: true, antialias: false });
-  object.add(specimen);
-  if (interior) object.add(interior.inside, interior.center);
   const inverse = new THREE.Quaternion();
   let separation = 0;
   scene.add(object);
@@ -53,8 +45,8 @@ export async function mount(
     py = 0,
     zoom = 1,
     turning = false,
-    visible = false,
-    held = false;
+    visible = false;
+  let dragPointer: number | null = null;
   let opening = 1,
     target = 1;
   let request = 0,
@@ -74,6 +66,7 @@ export async function mount(
     request = 0;
     if (!visible || document.hidden || renderer.getContext().isContextLost()) return;
     const dt = Math.min((time - last) / 1000, 0.095);
+    const held = dragPointer !== null;
     const moving = turning && !held;
 
     if (!dirty && dt < 0.029) {
@@ -128,7 +121,7 @@ export async function mount(
   }
   function draw() {
     dirty = true;
-    if (!request) request = requestAnimationFrame(render);
+    if (visible && !request) request = requestAnimationFrame(render);
   }
   function progress() {
     const rect = canvas.getBoundingClientRect();
@@ -140,44 +133,50 @@ export async function mount(
     resizeCanvas();
     draw();
   });
-  resize.observe(canvas);
   const visibility = new IntersectionObserver(([e]) => {
     visible = e.isIntersecting;
     if (study && visible) progress();
     draw();
   });
-  visibility.observe(canvas);
   const events = new AbortController();
   const options = { signal: events.signal };
-  document.addEventListener('visibilitychange', draw, options);
-  if (study) {
-    window.addEventListener(
-      'scroll',
-      () => {
-        if (visible && turning) progress();
-      },
-      { ...options, passive: true },
-    );
-    canvas.addEventListener('pointerleave', () => study.hover.set(5, 5), options);
+  function disableInput() {
+    canvas.classList.remove('interactive');
+    // Hiding the canvas alone leaves an active drag captured until the pointer lifts.
+    if (dragPointer !== null && canvas.hasPointerCapture(dragPointer)) {
+      canvas.releasePointerCapture(dragPointer);
+    }
+    dragPointer = null;
+    dx = dy = 0;
   }
   canvas.addEventListener(
     'webglcontextlost',
     () => {
+      disableInput();
       ready = false;
       onReady(false);
     },
     options,
   );
-  canvas.addEventListener('webglcontextrestored', draw, options);
-  function release() {
-    held = false;
+  canvas.addEventListener(
+    'webglcontextrestored',
+    () => {
+      canvas.classList.add('interactive');
+      draw();
+    },
+    options,
+  );
+  function release(e: PointerEvent) {
+    if (e.pointerId !== dragPointer) return;
+    if (e.type === 'pointercancel') dx = dy = 0;
+    dragPointer = null;
     draw();
   }
   canvas.addEventListener(
     'pointerdown',
     (e) => {
       if (!e.isPrimary || e.button !== 0) return;
-      held = true;
+      dragPointer = e.pointerId;
       dx = dy = 0;
       px = e.clientX;
       py = e.clientY;
@@ -196,7 +195,7 @@ export async function mount(
           1 - (2 * (e.clientY - rect.top)) / rect.height,
         );
       }
-      if (!held || !canvas.hasPointerCapture(e.pointerId)) return;
+      if (e.pointerId !== dragPointer || !canvas.hasPointerCapture(e.pointerId)) return;
       const scale = 5.4 / canvas.clientWidth;
       const mx = (e.clientX - px) * scale,
         my = (e.clientY - py) * scale;
@@ -213,14 +212,7 @@ export async function mount(
     options,
   );
   canvas.addEventListener('lostpointercapture', release, options);
-  canvas.addEventListener(
-    'pointercancel',
-    () => {
-      dx = dy = 0;
-      release();
-    },
-    options,
-  );
+  canvas.addEventListener('pointercancel', release, options);
   function command(key: string) {
     switch (key) {
       case 'ArrowUp':
@@ -262,6 +254,36 @@ export async function mount(
     },
     options,
   );
+
+  // Capture drags over the still before the first yield. Only start drawing once the model exists.
+  canvas.classList.add('interactive');
+  const prepare = async () => {
+    const interior = kind === 'cell' && detail ? await createInterior(detail, checkpoint) : null;
+    const specimen = study?.points ?? (await createSpecimen(kind, detail, aperture, checkpoint));
+    const renderer = new THREE.WebGLRenderer({ canvas, context: gl, alpha: true, antialias: false });
+    object.add(specimen);
+    if (interior) object.add(interior.inside, interior.center);
+    return { interior, specimen, renderer };
+  };
+  const { interior, specimen, renderer } = await prepare().catch((error) => {
+    events.abort();
+    disableInput();
+    if (!gl.isContextLost()) gl.getExtension('WEBGL_lose_context')?.loseContext();
+    throw error;
+  });
+  resize.observe(canvas);
+  visibility.observe(canvas);
+  document.addEventListener('visibilitychange', draw, options);
+  if (study) {
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (visible && turning) progress();
+      },
+      { ...options, passive: true },
+    );
+    canvas.addEventListener('pointerleave', () => study.hover.set(5, 5), options);
+  }
   return {
     play(value: boolean) {
       turning = value;
@@ -288,6 +310,7 @@ export async function mount(
     command,
     dispose() {
       events.abort();
+      disableInput();
       cancelAnimationFrame(request);
       resize.disconnect();
       visibility.disconnect();

@@ -677,7 +677,7 @@ svg path {
 .sphere img[hidden] {
   display: none;
 }
-.model[data-ready='true'] canvas {
+.model canvas.interactive {
   pointer-events: auto;
   cursor: grab;
   touch-action: pan-y pinch-zoom;
@@ -963,8 +963,11 @@ svg path {
   z-index: 1;
 }
 
-.model[data-ready='false'] canvas {
+.model canvas:not(.interactive) {
   visibility: hidden;
+}
+.model[data-ready='false'] .sphere canvas.interactive {
+  opacity: 0;
 }
 .model-tools strong {
   line-height: 1.18;
