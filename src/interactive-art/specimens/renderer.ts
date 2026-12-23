@@ -49,6 +49,15 @@ export function mount(
     last = 0,
     dirty = true,
     ready = false;
+  const slowFrameLimit = 6;
+  let slowFrames = 0;
+  function resizeCanvas() {
+    const density = Math.min(window.devicePixelRatio, 2);
+    const full = Math.min(1130, Math.round(canvas.clientWidth * density));
+    const size =
+      slowFrames === slowFrameLimit ? Math.min(full, Math.max(420, Math.round(full * 0.7))) : full;
+    if (size && (size !== canvas.width || size !== canvas.height)) renderer.setSize(size, size, false);
+  }
   function render(time: number) {
     request = 0;
     if (!visible || document.hidden || renderer.getContext().isContextLost()) return;
@@ -60,6 +69,11 @@ export function mount(
       return;
     }
     last = time;
+    // Reduce the pixel load only if the rotating cell repeatedly misses its frame budget.
+    if (interior && moving && !dirty && slowFrames < slowFrameLimit) {
+      slowFrames = dt > 0.045 ? slowFrames + 1 : Math.max(0, slowFrames - 1);
+      if (slowFrames === slowFrameLimit) resizeCanvas();
+    }
     const morphing = study?.update(dt, moving, reduce.matches || !turning, canvas.width, entry);
     if (moving && !study) y += 0.096 * dt;
     if (interior) {
@@ -111,11 +125,8 @@ export function mount(
   }
   const resize = new ResizeObserver(() => {
     if (study) progress();
-    const size = Math.min(1130, Math.round(canvas.clientWidth * Math.min(window.devicePixelRatio, 2)));
-    if (size) {
-      renderer.setSize(size, size, false);
-      draw();
-    }
+    resizeCanvas();
+    draw();
   });
   resize.observe(canvas);
   const visibility = new IntersectionObserver(([e]) => {
@@ -242,6 +253,10 @@ export function mount(
   return {
     play(value: boolean) {
       turning = value;
+      if (!turning && slowFrames) {
+        slowFrames = 0;
+        resizeCanvas();
+      }
       dx = dy = 0;
       if (study && visible) progress();
       draw();
