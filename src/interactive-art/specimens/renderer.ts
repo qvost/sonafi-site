@@ -45,6 +45,7 @@ export async function mount(
     py = 0,
     zoom = 1,
     turning = false,
+    covered = false,
     visible = false;
   let dragPointer: number | null = null;
   let opening = 1,
@@ -121,7 +122,7 @@ export async function mount(
   }
   function draw() {
     dirty = true;
-    if (visible && !request) request = requestAnimationFrame(render);
+    if (visible && !covered && !request) request = requestAnimationFrame(render);
   }
   function progress() {
     const rect = canvas.getBoundingClientRect();
@@ -130,7 +131,7 @@ export async function mount(
   }
   const resize = new ResizeObserver(() => {
     if (study) progress();
-    resizeCanvas();
+    if (!covered) resizeCanvas();
     draw();
   });
   const visibility = new IntersectionObserver(([e]) => {
@@ -285,12 +286,20 @@ export async function mount(
     canvas.addEventListener('pointerleave', () => study.hover.set(5, 5), options);
   }
   return {
-    play(value: boolean) {
-      turning = value;
-      if (!turning && slowFrames) {
-        slowFrames = 0;
-        resizeCanvas();
+    setPlayback(mode: 'playing' | 'paused' | 'covered') {
+      const wasCovered = covered;
+      covered = mode === 'covered';
+      if (covered) {
+        // Keep the current buffer intact. A user pause restores full detail on uncover.
+        cancelAnimationFrame(request);
+        request = 0;
+        return;
       }
+      if (!dirty && !turning && mode === 'paused') return;
+      turning = mode === 'playing';
+      const restoreDetail = !turning && slowFrames > 0;
+      if (restoreDetail) slowFrames = 0;
+      if (wasCovered || restoreDetail) resizeCanvas();
       dx = dy = 0;
       if (study && visible) progress();
       draw();

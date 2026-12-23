@@ -1,4 +1,4 @@
-import { useContext, useEffect, useRef, useState } from 'react';
+import { useContext, useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react';
 import { RotateCcw } from 'runeicons-react/icons/RotateCcw';
 import { PlayFill } from 'runeicons-react/icons/PlayFill';
 import { PauseFill } from 'runeicons-react/icons/PauseFill';
@@ -40,7 +40,11 @@ export function Model({
   const initial = useRef(kind);
   const specimen = study ? initial.current : kind;
   const cutawayVisible = !study && kind === 'cell' && inside;
-  const running = playing && active && (!obscured || gallery);
+  const running = ready && playing && active && (!obscured || gallery);
+  const covered = cover && obscured === 'gallery';
+  const playback = covered ? 'covered' : running ? 'playing' : 'paused';
+  // Setup can finish after the gallery opens, before the homepage has drawn its first frame.
+  const syncPlayback = useEffectEvent(() => control.current?.setPlayback(playback));
   useEffect(() => {
     const node = canvas.current;
     if (!node || !window.IntersectionObserver || !window.ResizeObserver) return;
@@ -60,7 +64,10 @@ export function Model({
             if (signal.aborted) return;
             const viewer = await mount(node, specimen, show, signal, texture, study);
             if (signal.aborted) viewer?.dispose();
-            else control.current = viewer;
+            else {
+              control.current = viewer;
+              syncPlayback();
+            }
           })
           .catch(() => {
             if (!signal.aborted) show(false);
@@ -79,9 +86,9 @@ export function Model({
   useEffect(() => {
     control.current?.choose(kind);
   }, [kind, ready]);
-  useEffect(() => {
-    control.current?.play(running);
-  }, [ready, running]);
+  useLayoutEffect(() => {
+    syncPlayback();
+  }, [playback]);
   useEffect(() => {
     control.current?.separate(spread / 100);
   }, [ready, spread]);

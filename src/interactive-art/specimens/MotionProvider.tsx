@@ -1,9 +1,10 @@
 import { createContext, useEffect, useState, type ReactNode } from 'react';
+import type { ActiveDialog } from '../../dialog-state';
 import type { Specimen } from './specimens';
 
 type GalleryControls = {
   playing: boolean;
-  obscured: boolean;
+  obscured: ActiveDialog['kind'] | undefined;
   onExplore: (kind: Specimen) => void;
   toggle: () => void;
 };

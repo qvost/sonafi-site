@@ -59,7 +59,7 @@ export default function SanofiApp() {
   const openMedicine = (medicine: PipelineMedicine) => setDialog({ kind: 'medicine', medicine });
 
   return (
-    <MotionProvider obscured={!!dialog} onExplore={(model) => setDialog({ kind: 'gallery', model })}>
+    <MotionProvider obscured={dialog?.kind} onExplore={(model) => setDialog({ kind: 'gallery', model })}>
       <a href="#main-content" className="skip-link">
         Skip to content
       </a>

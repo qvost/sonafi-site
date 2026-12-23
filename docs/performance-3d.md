@@ -56,6 +56,16 @@ Eight alternating pairs on 23 December 2026 compared `300e3f2` with the input fi
 
 Eight separate cold pairs gave median total blocking times of 1,204 ms before and 1,188 ms after, with ranges of 1,076 to 1,866 ms and 1,108 to 2,715 ms. The median paired change was +12 ms. The first draw task finished at 7.372 s and 7.483 s in these runs. Four more cold pairs compared the build before batching, `9d9b169`, with the input fix. Blocking time fell in all four, from a median 1,724 ms to 1,232 ms. The longest setup task fell from 670 ms to 106 ms. Lighthouse flagged a slow host CPU throughout. These results support the original batching gain. They do not establish a speedup from the input fix.
 
+## Homepage rendering behind the gallery
+
+On `054ed84`, the homepage cell already stopped rotating behind the gallery. Opening it still restored the homepage canvas from 490 to 700 pixels wide and drew one frame in each of three local and three offline runs. Resizing the viewport while the gallery rotated caused another frame. When homepage setup finished behind the rotating gallery, the cell drew two frames. Each cutaway frame submitted five WebGL draw calls.
+
+The homepage now keeps its drawing buffer while the gallery is open. The same checks recorded zero covered homepage draws, including during resize and late setup. The gallery continued rotating. Closing resumed the visible cell only when rotation was enabled. Manual pause and reduced motion both held. These are Chromium SwiftShader draw counts on four CPU cores at 412 by 823, with a device pixel ratio of 1.75. They do not measure hardware GPU time.
+
+Run [the coverage check](../scripts/check-gallery-coverage.js) with `agent-browser eval --stdin < scripts/check-gallery-coverage.js` on a fresh local homepage with normal motion. It counts WebGL clears on each canvas, closes the gallery with and without pausing, then opens the gallery from Our science with the homepage cell offscreen. It compares the first frame back with the selected paused frame.
+
+Separate checks used a 0.24 radian turn and 1.16 zoom at mobile, tablet and desktop widths and in the offline mobile copy. Across 12 closes, the homepage submitted zero draws from close until it returned to view. All four paused reference frames matched byte for byte. Pausing in the gallery restored the same pose at full detail on return, including a change from 490 to 700 pixels on mobile. With motion enabled, rotation resumed on return. The offline copy made zero HTTP requests.
+
 ## 3D interaction
 
 Pause rotation, open the cell gallery and reset with Home. Warm up with four left turns. For each of ten right turns and ten left turns, measure from dispatching a synthetic arrow key to the second animation frame callback. Use each run's median. This measures frame scheduling under load. It does not measure input delay on a phone, INP or when the display presented a frame.
