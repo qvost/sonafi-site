@@ -268,7 +268,6 @@ export function mount(
         if (child instanceof THREE.Mesh || child instanceof THREE.Points) {
           child.geometry.dispose();
           child.material.dispose();
-          if (child instanceof THREE.InstancedMesh) child.dispose();
         }
       });
       detail?.dispose();

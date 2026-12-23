@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { sphereCloud } from './sphereCloud';
 import { ImprovedNoise } from 'three/examples/jsm/math/ImprovedNoise.js';
 
 export type Specimen = 'cell' | 'dna' | 'antibody';
@@ -12,87 +13,67 @@ function radius({ x, y, z }: THREE.Vector3) {
   return 0.91 + 0.14 * n(2) + 0.062 * n(5) + 0.045 * n(14) + 0.025 * n(32) + 0.01 * n(67);
 }
 
-const varyings = 'varying vec3 N, P, radial, tint; varying vec2 UV;';
-function pigment(map?: THREE.Texture, aperture?: THREE.Uniform<number>) {
+const varyings = 'varying vec3 P, radial; varying vec2 UV;';
+function pigment(map: THREE.Texture, aperture: THREE.Uniform<number>) {
   return new THREE.ShaderMaterial({
-    vertexColors: true,
     vertexShader:
       varyings +
       `
     void main(){
-      vec3 p=position;
-      vec3 n=normal;
-      UV=uv;tint=color;
-      #ifdef USE_INSTANCING
-        p=(instanceMatrix*vec4(p,1.)).xyz;
-        n=mat3(instanceMatrix)*n;
-        tint=instanceColor;
-      #endif
-      radial=normalMatrix*normalize(p);
-      P=(modelViewMatrix*vec4(p,1.)).xyz;
-      N=normalMatrix*n;
+      UV=uv;
+      radial=normalMatrix*normalize(position);
+      P=(modelViewMatrix*vec4(position,1.)).xyz;
       gl_Position=projectionMatrix*vec4(P,1.);
     }`,
-    defines: map ? { MEMBRANE: 1 } : {},
-    side: map ? THREE.DoubleSide : THREE.FrontSide,
-    uniforms: { detail: { value: map }, aperture: aperture ?? { value: 1.1 } },
+    side: THREE.DoubleSide,
+    uniforms: { detail: { value: map }, aperture },
     fragmentShader:
       varyings +
       `
     uniform float aperture; uniform sampler2D detail; uniform mat3 normalMatrix;
     float shine(vec3 n,vec3 d,vec3 v,float power){return pow(max(dot(n,normalize(d+v)),0.),power);}
     void main(){
-      vec3 n=normalize(N),v=normalize(-P),r=normalize(radial);
+      vec3 v=normalize(-P),r=normalize(radial);
       vec3 key=normalize(vec3(-.62,.78,.17)),blue=normalize(vec3(.72,.15,-.58));
-      #ifdef MEMBRANE
-        float cut=aperture-dot(r,normalize(vec3(-.098,.06,1.)));
-        vec4 bump=texture2D(detail,UV);
-        cut+=(bump.a-.35)*.036;
-        if(cut<0.)discard;
-        n=normalize(normalMatrix*(bump.xyz*2.-1.));
-      #endif
+      float cut=aperture-dot(r,normalize(vec3(-.098,.06,1.)));
+      vec4 bump=texture2D(detail,UV);
+      cut+=(bump.a-.35)*.036;
+      if(cut<0.)discard;
+      vec3 n=normalize(normalMatrix*(bump.xyz*2.-1.));
       float rim=1.-abs(dot(n,v));
       float a=clamp(dot(n,key)*.5+.5,0.,1.);
       float b=clamp(dot(n,blue)*.5+.5,0.,1.);
       vec3 c;
-      #ifdef MEMBRANE
-        float contour=pow(1.-abs(dot(r,v)),1.9);
-        float near=clamp(.54+.55*dot(r,key),0.,1.);
-        float right=clamp(.5+.6*dot(r,blue),0.,1.);
-        float lift=clamp((bump.a*.4-.085)*5.4,0.,1.);
-        float occ=.24+.92*lift;
-        float glow=pow(near,2.5);
-        c = mix(vec3(.060,.018,.21),vec3(.48,.054,.76),lift*.85);
-        c += vec3(.44,.13,.68)*(a*a+.11)*(.27+glow);
-        c += vec3(.48,.24,.36)*glow*(.42+a);
-        c += vec3(.06,.46,.98)*pow(right,2.)*(1.+b);
-        c += vec3(.48,.22,.62)*rim*rim*(.26+near);
-        c *= occ*(.66+.36*a);
-        c += vec3(.66,.65,.94)*shine(n,key,v,22.)*(.16+glow)*occ;
-        c += vec3(.38,.66,1.)*shine(n,blue,v,42.)*(.08+right);
-        c += mix(vec3(.40,.47,1.),vec3(1.,.76,.92),near)*contour*(.46+.50*near);
-        c+=vec3(.6,.32,.6)*pow(max(-r.y,0.),4.)*lift*.72;
-        c=mix(c,.73+.32*(1.-exp(-max(c-.73,vec3(0.))*2.7)),step(.73,c));
-        if(!gl_FrontFacing) {
-          c=vec3(.082,.03,.235)+.25*c*lift;
-          c+=vec3(.34,.08,.18)*smoothstep(.5,1.,-r.z);
-        } else {
-          c*=vec3(.89,.84,.95)*(.75+.19*lift);
-          c+=vec3(.35,.065,.085)*exp(-cut*9.)+vec3(.92,.64,.46)*exp(-cut*68.);
-        }
-      #else
-        c=tint*(.55+a*.64)+vec3(.14,.055,.23)*b*b;
-        c=mix(c,vec3(.84,.68,1.),pow(rim,2.5)*.86);
-        c+=vec3(.64,.73,1.)*shine(n,key,v,19.)+vec3(.45,.65,1.)*shine(n,blue,v,19.);
-        c+=vec3(.14,.21,.35)*pow(max(dot(n,-key),0.),3.);
-        c=mix(c,vec3(.64,.46,.85),clamp(-P.z-4.9,0.,.6)*.7);
-      #endif
+      float contour=pow(1.-abs(dot(r,v)),1.9);
+      float near=clamp(.54+.55*dot(r,key),0.,1.);
+      float right=clamp(.5+.6*dot(r,blue),0.,1.);
+      float lift=clamp((bump.a*.4-.085)*5.4,0.,1.);
+      float occ=.24+.92*lift;
+      float glow=pow(near,2.5);
+      c = mix(vec3(.060,.018,.21),vec3(.48,.054,.76),lift*.85);
+      c += vec3(.44,.13,.68)*(a*a+.11)*(.27+glow);
+      c += vec3(.48,.24,.36)*glow*(.42+a);
+      c += vec3(.06,.46,.98)*pow(right,2.)*(1.+b);
+      c += vec3(.48,.22,.62)*rim*rim*(.26+near);
+      c *= occ*(.66+.36*a);
+      c += vec3(.66,.65,.94)*shine(n,key,v,22.)*(.16+glow)*occ;
+      c += vec3(.38,.66,1.)*shine(n,blue,v,42.)*(.08+right);
+      c += mix(vec3(.40,.47,1.),vec3(1.,.76,.92),near)*contour*(.46+.50*near);
+      c+=vec3(.6,.32,.6)*pow(max(-r.y,0.),4.)*lift*.72;
+      c=mix(c,.73+.32*(1.-exp(-max(c-.73,vec3(0.))*2.7)),step(.73,c));
+      if(!gl_FrontFacing) {
+        c=vec3(.082,.03,.235)+.25*c*lift;
+        c+=vec3(.34,.08,.18)*smoothstep(.5,1.,-r.z);
+      } else {
+        c*=vec3(.89,.84,.95)*(.75+.19*lift);
+        c+=vec3(.35,.065,.085)*exp(-cut*9.)+vec3(.92,.64,.46)*exp(-cut*68.);
+      }
       gl_FragColor=vec4(c,1.);
     }`,
   });
 }
 
-function membrane(group: THREE.Group, map: THREE.Texture, aperture?: THREE.Uniform<number>) {
+function membrane(group: THREE.Group, map: THREE.Texture, aperture: THREE.Uniform<number>) {
   const material = pigment(map, aperture);
   const skin = new THREE.SphereGeometry(1, 155, 99);
   const p = skin.getAttribute('position');
@@ -101,22 +82,20 @@ function membrane(group: THREE.Group, map: THREE.Texture, aperture?: THREE.Unifo
     v.fromBufferAttribute(p, i).multiplyScalar(radius(v) + 0.025);
     p.setXYZ(i, v.x, v.y, v.z);
   }
-  skin.setAttribute('color', new THREE.BufferAttribute(new Float32Array(p.count * 3), 3));
-  skin.computeVertexNormals();
   group.add(new THREE.Mesh(skin, material));
 }
 
-export function createSpecimen(kind: Specimen, map?: THREE.Texture, aperture?: THREE.Uniform<number>) {
+export function createSpecimen(
+  kind: Specimen,
+  map: THREE.Texture | undefined,
+  aperture: THREE.Uniform<number>,
+) {
   let seed = 193674;
   const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const group = new THREE.Group();
-  const beads: { point: THREE.Vector3; r: number; tint: THREE.Color }[] = [];
-  function bead(point: THREE.Vector3, r: number, tone: number) {
-    beads.push({
-      point,
-      r,
-      tint: new THREE.Color().setRGB(0.22 + tone * 0.56, 0.06 + tone * 0.53, 0.68 + tone * 0.32),
-    });
+  const beads = sphereCloud('outer');
+  function bead(point: THREE.Vector3, radius: number, tone: number) {
+    beads.add(point, radius, 0.22 + tone * 0.56, 0.06 + tone * 0.53, 0.68 + tone * 0.32);
   }
   if (kind === 'cell') {
     if (!map) throw Error('Missing surface');
@@ -177,13 +156,6 @@ export function createSpecimen(kind: Specimen, map?: THREE.Texture, aperture?: T
     }
     group.rotation.z = 0.38;
   }
-  const spheres = new THREE.SphereGeometry(1, kind === 'cell' ? 6 : 8, kind === 'cell' ? 4 : 6);
-  const mesh = new THREE.InstancedMesh(spheres, pigment(), beads.length);
-  const matrix = new THREE.Matrix4();
-  beads.forEach(({ point, r, tint }, i) => {
-    mesh.setMatrixAt(i, matrix.makeScale(r, r, r).setPosition(point));
-    mesh.setColorAt(i, tint);
-  });
-  group.add(mesh);
+  group.add(beads.build());
   return group;
 }

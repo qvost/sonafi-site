@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { sphereCloud } from './sphereCloud';
 import { ImprovedNoise } from 'three/examples/jsm/math/ImprovedNoise.js';
 
 export function createInterior(detail: THREE.Texture) {
@@ -134,38 +135,7 @@ export function createInterior(detail: THREE.Texture) {
     ),
   );
 
-  // Instance the many small vesicles and the ridges of curved mitochondria in one draw call.
-  const matrix = new THREE.Matrix4(),
-    color = new THREE.Color();
-  const grains = new THREE.InstancedMesh(
-    new THREE.SphereGeometry(1, 8, 6),
-    new THREE.ShaderMaterial({
-      vertexShader: `
-      varying vec3 N, hue;
-      void main(){
-        vec4 p=instanceMatrix*vec4(position,1.);
-        gl_Position=projectionMatrix*modelViewMatrix*p;
-        N=normalMatrix*mat3(instanceMatrix)*normal;
-        hue=instanceColor;
-      }`,
-      fragmentShader: `
-      varying vec3 N,hue;
-      void main(){
-        vec3 n=normalize(N);
-        float a=max(dot(n,normalize(vec3(-.65,.66,.31))),0.);
-        float spot=pow(max(dot(n,normalize(vec3(-.45,.38,.82))),0.),16.);
-        float fresnel=pow(1.-abs(n.z),2.);
-        vec3 c=hue*(.58+.74*a)+vec3(.25,.45,.76)*fresnel+vec3(.65,.7,.85)*spot;
-        gl_FragColor=vec4(c,1.);
-      }`,
-    }),
-    2400,
-  );
-  let count = 0;
-  function grain(point: THREE.Vector3, size: number, r: number, g: number, b: number) {
-    grains.setMatrixAt(count, matrix.makeScale(size, size, size).setPosition(point));
-    grains.setColorAt(count++, color.setRGB(r, g, b));
-  }
+  const { add: grain, build } = sphereCloud('inner');
   for (let i = 0; i < 1250; i++) {
     const point = temp.setFromSphericalCoords(
       0.39 + 0.42 * rand(),
@@ -211,7 +181,6 @@ export function createInterior(detail: THREE.Texture) {
       grain(ridge, 0.006, 0.4, 0.89, 0.99);
     }
   }
-  grains.count = count;
-  inside.add(grains);
+  inside.add(build());
   return { inside, center };
 }
