@@ -45,6 +45,7 @@ export function Model({
   const playback = covered ? 'covered' : running ? 'playing' : 'paused';
   // Setup can finish after the gallery opens, before the homepage has drawn its first frame.
   const syncPlayback = useEffectEvent(() => control.current?.setPlayback(playback));
+  const syncSelection = useEffectEvent(() => control.current?.choose(kind));
   useEffect(() => {
     const node = canvas.current;
     if (!node || !window.IntersectionObserver || !window.ResizeObserver) return;
@@ -66,6 +67,8 @@ export function Model({
             if (signal.aborted) viewer?.dispose();
             else {
               control.current = viewer;
+              // A visitor can change topics while the particle positions are being built.
+              if (study) syncSelection();
               syncPlayback();
             }
           })
@@ -83,9 +86,9 @@ export function Model({
       control.current = undefined;
     };
   }, [specimen, study]);
-  useEffect(() => {
-    control.current?.choose(kind);
-  }, [kind, ready]);
+  useLayoutEffect(() => {
+    syncSelection();
+  }, [kind]);
   useLayoutEffect(() => {
     syncPlayback();
   }, [playback]);

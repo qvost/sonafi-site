@@ -66,6 +66,14 @@ Run [the coverage check](../scripts/check-gallery-coverage.js) with `agent-brows
 
 Separate checks used a 0.24 radian turn and 1.16 zoom at mobile, tablet and desktop widths and in the offline mobile copy. Across 12 closes, the homepage submitted zero draws from close until it returned to view. All four paused reference frames matched byte for byte. Pausing in the gallery restored the same pose at full detail on return, including a change from 490 to 700 pixels on mobile. With motion enabled, rotation resumed on return. The offline copy made zero HTTP requests.
 
+## Selecting a science topic before the first draw
+
+On `8034a8a`, choosing Immunology or Vaccines before setup finished changed the still and label, but the first WebGL frame showed DNA. The viewer now reads the latest choice when it mounts. It draws that pose before rotation starts. Subsequent choices still animate when motion is enabled.
+
+Run `agent-browser eval --stdin < scripts/check-science-selection.js` after the homepage cell is ready at 412 by 520 with motion enabled. This shorter viewport keeps the study outside the 120 px preload margin. The check selects Immunology before scrolling and Vaccines during setup. It reads the first WebGL draw's pose weights. They changed from DNA `[1, 0, 0]` to antibody `[0, 0, 1]`.
+
+At 412 by 823, separate checks switched topics twice in both orders during setup. The first frame matched the final topic's reference pixels in all eight runs across the local build and offline file with normal and reduced motion. The animation clock advanced after the first draw only with normal motion.
+
 ## 3D interaction
 
 Pause rotation, open the cell gallery and reset with Home. Warm up with four left turns. For each of ten right turns and ten left turns, measure from dispatching a synthetic arrow key to the second animation frame callback. Use each run's median. This measures frame scheduling under load. It does not measure input delay on a phone, INP or when the display presented a frame.
