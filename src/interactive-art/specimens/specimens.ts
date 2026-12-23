@@ -73,22 +73,29 @@ function pigment(map: THREE.Texture, aperture: THREE.Uniform<number>) {
   });
 }
 
-function membrane(group: THREE.Group, map: THREE.Texture, aperture: THREE.Uniform<number>) {
+async function membrane(
+  group: THREE.Group,
+  map: THREE.Texture,
+  aperture: THREE.Uniform<number>,
+  checkpoint: () => Promise<void>,
+) {
   const material = pigment(map, aperture);
   const skin = new THREE.SphereGeometry(1, 155, 99);
   const p = skin.getAttribute('position');
   const v = new V();
   for (let i = 0; i < p.count; i++) {
+    if (i % 1024 === 0) await checkpoint();
     v.fromBufferAttribute(p, i).multiplyScalar(radius(v) + 0.025);
     p.setXYZ(i, v.x, v.y, v.z);
   }
   group.add(new THREE.Mesh(skin, material));
 }
 
-export function createSpecimen(
+export async function createSpecimen(
   kind: Specimen,
   map: THREE.Texture | undefined,
   aperture: THREE.Uniform<number>,
+  checkpoint: () => Promise<void>,
 ) {
   let seed = 193674;
   const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -99,7 +106,7 @@ export function createSpecimen(
   }
   if (kind === 'cell') {
     if (!map) throw Error('Missing surface');
-    membrane(group, map, aperture);
+    await membrane(group, map, aperture, checkpoint);
     for (let i = 0; i < 600; i++) {
       const n = new V().setFromSphericalCoords(1, Math.acos(1 - random() * 2), random() * tau);
       const r = radius(n) + 0.01 + random() ** 4 * 0.22;

@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { sphereCloud } from './sphereCloud';
 import { ImprovedNoise } from 'three/examples/jsm/math/ImprovedNoise.js';
 
-export function createInterior(detail: THREE.Texture) {
+export async function createInterior(detail: THREE.Texture, checkpoint: () => Promise<void>) {
   const inside = new THREE.Group();
   const field = new ImprovedNoise();
   let seed = 8105;
@@ -13,12 +13,15 @@ export function createInterior(detail: THREE.Texture) {
   const p = nucleus.getAttribute('position');
   const temp = new THREE.Vector3();
   for (let i = 0; i < p.count; i++) {
+    if (i % 1024 === 0) await checkpoint();
     const v = temp.fromBufferAttribute(p, i);
     const sample = (f: number) => field.noise(f * v.x, 3 + f * v.y, f * v.z);
     v.multiplyScalar(0.374 + 0.047 * sample(3) + 0.014 * sample(14) + 0.009 * sample(27));
     p.setXYZ(i, v.x, v.y, v.z);
   }
+  await checkpoint();
   nucleus.computeVertexNormals();
+  await checkpoint();
   const core = new THREE.Mesh(
     nucleus,
     new THREE.ShaderMaterial({
@@ -96,6 +99,7 @@ export function createInterior(detail: THREE.Texture) {
     }
   }
   for (let j = 0; j < 5; j++) {
+    await checkpoint();
     sheet(0.62 + 0.075 * j, 2.05 - 0.085 * j, j, 0.5, 0.14);
     sheet(3.07 - 0.086 * j, 1.7 - 0.07 * j, j, 2.3, 0.22);
     sheet(4.9 + 0.07 * j, 1.45 - 0.12 * j, j, 4.4, -0.08);
@@ -104,7 +108,9 @@ export function createInterior(detail: THREE.Texture) {
   membrane.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
   membrane.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
   membrane.setIndex(indices);
+  await checkpoint();
   membrane.computeVertexNormals();
+  await checkpoint();
   inside.add(
     new THREE.Mesh(
       membrane,
@@ -182,5 +188,6 @@ export function createInterior(detail: THREE.Texture) {
     }
   }
   inside.add(build());
+  await checkpoint();
   return { inside, center };
 }

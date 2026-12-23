@@ -23,6 +23,25 @@ With throttling applied during loading, the median image request finished at 5.9
 
 The local simulation estimated a slower LCP after the change. Its underlying unthrottled traces recorded the first and largest paint together in every run, with median LCP rising from 272 to 324 ms. The renderer request began after that paint in all six traces. These runs do not isolate the reason for the simulation difference. Lighthouse warned about slow host CPUs in five of six local simulations and three of six applied runs. The public simulations ran without CPU affinity and the median host benchmark rose from 1,198 to 1,874.5. Treat the public timing change as directional.
 
+## Splitting cell setup into shorter tasks
+
+In the three traces behind the 1,346 ms result, the longest main-thread tasks lasted 459, 486 and 460 ms. Each ran after the compact texture arrived and before the first 3D draw. A separate CPU profile attributed about 255 ms of a 519 ms task to building the cell interior and 187 ms to the outer model. The renderer now gives the browser a chance to handle input between batches of geometry work once 12 ms have elapsed. A single operation such as computing normals can still take longer.
+
+On 23 December 2026, eight fresh pairs compared `9d9b169` with this change using the local applied throttling settings above. Each pair alternated which build ran first. The table gives medians and ranges. All 16 navigations requested 15 resources and painted the same cell image for LCP.
+
+| Cold navigation | Before | After |
+| --- | ---: | ---: |
+| Total blocking time | 1,280 ms, 1,200 to 1,878 | 885 ms, 796 to 1,351 |
+| Longest task between texture download and first draw | 479 ms, 429 to 688 | 70 ms, 58 to 116 |
+| Navigation to end of the first draw task | 6.815 s, 6.658 to 7.324 | 6.917 s, 6.752 to 7.792 |
+| LCP | 3.343 s, 3.260 to 3.569 | 3.293 s, 3.272 to 3.537 |
+
+Eight additional pairs measured the first usable 3D interaction under the same conditions. A test script sent a synthetic `+` key as soon as the homepage canvas became focusable and ready. It timed the first WebGL draw submission with the requested 1.16 scale. All 16 keys worked. Median time from navigation to that draw rose from 6.827 s to 6.916 s. Six pairs took longer, with a median paired change of +147 ms across all eight pairs and a range from 255 ms faster to 773 ms slower. Once ready, the median key-to-draw time was 13.4 ms before and 13.2 ms after.
+
+We kept the change because blocking time fell in every cold pair, by 31% across the medians, while the first usable zoom came 89 ms later across the medians. The first draw task still took a median 426 ms. Lighthouse flagged slow host CPUs on 13 of 16 cold runs and all 16 interaction runs. These local tests measure main-thread work and draw submission. They cannot establish presentation time on a phone or a GPU speedup.
+
+For the [close and reopen check](../scripts/check-gallery-loading.js), open the local build in the browser setup below and run `agent-browser eval --stdin < scripts/check-gallery-loading.js`. The check closes a loading cell, reopens the gallery on dialog removal and selects DNA before waiting for cleanup. Across three local and three offline repetitions, only DNA became ready. The old cell submitted zero draws and released its context. Turning and zooming changed the paused DNA pixels, and reset restored the original frame. The offline copy made zero HTTP requests. Both builds also showed stills with WebGL disabled and after forced context loss.
+
 ## 3D interaction
 
 Pause rotation, open the cell gallery and reset with Home. Warm up with four left turns. For each of ten right turns and ten left turns, measure from dispatching a synthetic arrow key to the second animation frame callback. Use each run's median. This measures frame scheduling under load. It does not measure input delay on a phone, INP or when the display presented a frame.

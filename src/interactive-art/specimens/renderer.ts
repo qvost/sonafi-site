@@ -3,16 +3,27 @@ import { createStudy } from './particleStudy';
 import { createInterior } from './interior';
 import { createSpecimen, type Specimen } from './specimens';
 
-export function mount(
+export async function mount(
   canvas: HTMLCanvasElement,
   kind: Specimen,
   onReady: (value: boolean) => void,
+  signal: AbortSignal,
   texture?: HTMLImageElement,
   particles = false,
 ) {
   const gl = canvas.getContext('webgl2', { alpha: true, antialias: false });
   if (!gl) return;
-  const renderer = new THREE.WebGLRenderer({ canvas, context: gl, alpha: true, antialias: false });
+  // Let input run between batches of cell vertices. Keep the still visible until the first draw.
+  let started = performance.now();
+  async function checkpoint() {
+    if (performance.now() - started < 12) return;
+    await new Promise<void>((resolve) => setTimeout(resolve, 0));
+    if (signal.aborted) {
+      gl?.getExtension('WEBGL_lose_context')?.loseContext();
+      signal.throwIfAborted();
+    }
+    started = performance.now();
+  }
   const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 12);
   camera.position.z = 4.9;
   const scene = new THREE.Scene();
@@ -25,8 +36,9 @@ export function mount(
   const aperture = new THREE.Uniform(0.76);
   const study = particles ? createStudy(kind) : null;
   let entry = 1;
-  const interior = kind === 'cell' && detail ? createInterior(detail) : null;
-  const specimen = study?.points ?? createSpecimen(kind, detail, aperture);
+  const interior = kind === 'cell' && detail ? await createInterior(detail, checkpoint) : null;
+  const specimen = study?.points ?? (await createSpecimen(kind, detail, aperture, checkpoint));
+  const renderer = new THREE.WebGLRenderer({ canvas, context: gl, alpha: true, antialias: false });
   object.add(specimen);
   if (interior) object.add(interior.inside, interior.center);
   const inverse = new THREE.Quaternion();

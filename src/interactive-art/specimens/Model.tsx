@@ -23,7 +23,7 @@ export function Model({
   active?: boolean;
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const control = useRef<ReturnType<typeof mount>>(undefined);
+  const control = useRef<Awaited<ReturnType<typeof mount>>>(undefined);
   const [ready, show] = useState(false);
   const [inside, cutaway] = useState(true);
   const [spread, separate] = useState(0);
@@ -44,7 +44,8 @@ export function Model({
   useEffect(() => {
     const node = canvas.current;
     if (!node || !window.IntersectionObserver || !window.ResizeObserver) return;
-    let disposed = false;
+    const controller = new AbortController();
+    const { signal } = controller;
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (!entry.isIntersecting) return;
@@ -55,18 +56,21 @@ export function Model({
           texture.src = imagePath(compact ? 'ruffles-small.webp' : 'ruffles.webp');
         }
         Promise.all([import('./renderer'), texture?.decode()])
-          .then(([{ mount }]) => {
-            if (!disposed) control.current = mount(node, specimen, show, texture, study);
+          .then(async ([{ mount }]) => {
+            if (signal.aborted) return;
+            const viewer = await mount(node, specimen, show, signal, texture, study);
+            if (signal.aborted) viewer?.dispose();
+            else control.current = viewer;
           })
           .catch(() => {
-            if (!disposed) show(false);
+            if (!signal.aborted) show(false);
           });
       },
       { rootMargin: '120px' },
     );
     observer.observe(node);
     return () => {
-      disposed = true;
+      controller.abort();
       observer.disconnect();
       control.current?.dispose();
       control.current = undefined;
